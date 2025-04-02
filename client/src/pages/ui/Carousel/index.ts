@@ -1,0 +1,1 @@
+export { TeachersCarousel } from "./ui/Carousel"

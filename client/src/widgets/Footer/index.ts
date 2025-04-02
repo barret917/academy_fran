@@ -1,0 +1,1 @@
+export {Footer as FooterComponent}from "./ui/Footer"

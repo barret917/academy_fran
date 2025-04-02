@@ -1,0 +1,1 @@
+export {uploadToMinio}from "./uploadToMinio/uploadToMinio"

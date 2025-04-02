@@ -1,0 +1,104 @@
+version: '3.8' 
+services:
+  # Frontend (React)
+  frontend:
+    platform: linux/amd64
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    environment:
+      - VITE_API_URL=https://frantsuz.ru  # Продакшен URL API
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=frantsuz_academy
+      - DB_USER=ruslanmakiev
+      - DB_PASSWORD=
+      - JWT_SECRET=23091asd49sad2f189412qwesdf
+      - PORT=5000
+      - SMTP_USER=mem.m.1979@mail.ru
+      - SMTP_PASS=apFmSsACyTnx4scmf6J1
+      - PAYKEEPER_URL=https://your-paykeeper-server.ru
+      - PAYKEEPER_SECRET=124214sd1sd2312ga5sadfa
+      - MINIO_ENDPOINT=https://s3.frantsuz.ru
+      - MINIO_ACCESS_KEY=minioadmin       
+      - MINIO_SECRET_KEY=minioadmin     
+    volumes:
+      - ./client:/app
+      - node_modules:/app/node_modules
+    networks:
+      - backend_network
+
+  # Backend
+  backend:
+    build:
+      context: ./server
+    restart: always
+    environment:
+      DB_HOST: "db"
+      DB_USERNAME: "ruslanmakiev"
+      DB_NAME: "frantsuz_academy"
+      DB_PASSWORD: "fo1jywvXPPGJhYpQebHpfk3ahMiTE7uY"
+      MINIO_ENDPOINT: "https://s3.frantsuz.ru"
+      MINIO_ACCESS_KEY: "minioadmin"       
+      MINIO_SECRET_KEY: "minioadmin"       
+    depends_on:
+      - db
+      - minio
+    volumes:
+      - ./server:/src
+    networks:
+      - backend_network
+
+  # Nginx (прокси + SSL)
+  nginx:
+    image: nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/tls:/etc/nginx/tls:ro
+    depends_on:
+      - frontend
+      - backend
+      - minio
+    networks:
+      - backend_network
+
+  # PostgreSQL
+  db:
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: ruslanmakiev
+      POSTGRES_PASSWORD: "fo1jywvXPPGJhYpQebHpfk3ahMiTE7uY"
+      POSTGRES_DB: frantsuz_academy
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend_network
+
+  # MinIO (S3-хранилище)
+  minio:
+    image: minio/minio
+    restart: always
+    environment:
+      MINIO_ROOT_USER: minioadmin     
+      MINIO_ROOT_PASSWORD: minioadmin  
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    expose:
+      - "9000"  # S3 API
+      - "9001"  # Web Console
+    networks:
+      - backend_network
+
+volumes:
+  postgres_data:
+  node_modules:
+  minio_data:
+
+networks:
+  backend_network:
+    driver: bridge
