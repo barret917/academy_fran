@@ -1,23 +1,22 @@
-# Используем официальный образ Node.js
-FROM node:16-alpine
+FROM node:18-alpine
 
-# Устанавливаем рабочую директорию
 WORKDIR /app
 
-# Копируем package.json и package-lock.json
+# Копируем package.json и lock-файлы
 COPY package*.json ./
 
-# Устанавливаем все зависимости (включая devDependencies)
+# Устанавливаем зависимости
 RUN npm install
 
-# Копируем исходный код
+# Копируем остальные файлы
 COPY . .
 
-# Собираем приложение
-RUN npx tsc
+# Собираем проект (вместо npx tsc)
+RUN npm run build
 
-# Указываем порт, который будет использовать приложение
+# Проверяем, что сборка прошла успешно
+RUN ls -la /app/dist
+
 EXPOSE 3001
 
-# Команда для запуска приложения
-CMD ["node", "dist/index.js"]
+CMD ["npm", "start"] 
