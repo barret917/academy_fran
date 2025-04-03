@@ -27,7 +27,7 @@ const RebasePasswordComponents = () => {
     try {
       setLoading(true);
       const response = await axios.post(
-        "http://localhost:3001/api/change-password",
+        `https://frantsuz.ru/api/change-password`,
         {
           oldPassword: values.oldPassword,
           newPassword: values.newPassword,
