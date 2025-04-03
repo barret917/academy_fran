@@ -1,5 +1,5 @@
 # Используем официальный образ Node.js
-FROM node:14-alpine
+FROM node:16-alpine
 
 # Устанавливаем рабочую директорию
 WORKDIR /app
@@ -17,7 +17,7 @@ COPY . .
 RUN npx tsc
 
 # Указываем порт, который будет использовать приложение
-EXPOSE 8000
+EXPOSE 3001
 
 # Команда для запуска приложения
 CMD ["node", "dist/index.js"]

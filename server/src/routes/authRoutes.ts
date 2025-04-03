@@ -9,8 +9,8 @@ import {
   updateUser,
 } from "../controllers/authController";
 import { authenticate } from "../middlewares/authMiddleware";
-import { changePassword } from "controllers/userController";
-import authMiddlewareCompose from "middlewares/authmiddlewareCompose";
+import { changePassword } from "../controllers/userController";
+import authMiddlewareCompose from "../middlewares/authMiddlewareCompose";
 
 const router = express.Router();
 
