@@ -5,7 +5,7 @@ import { Request, Response } from "express";
 import { User } from "../models/User";
 import { body, validationResult } from "express-validator";
 import { sendEmail } from "../utils/sendEmain";
-import { generateTokens } from "utils/token";
+import { generateTokens } from "../utils/token";
 
 export const register = async (req: Request, res: Response) => {
   await body("email").isEmail().withMessage("Некорректный email").run(req);

@@ -15,9 +15,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.acceptEnrollment = exports.payEnrollment = exports.deleteEnrollment = exports.getEnrollmentById = exports.getAllEnrollments = exports.createEnrollment = void 0;
 const Enrollment_1 = __importDefault(require("../models/Enrollment"));
 const { Enrollment, EnrollmentStatus } = Enrollment_1.default;
-const config_1 = require("config/config");
+const config_1 = require("../config/config");
 const Notification_1 = require("../models/Notification");
-const Teacher_1 = require("models/Teacher");
+const Teacher_1 = require("../models/Teacher");
+const User_1 = require("../models/User");
 const createEnrollment = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const transaction = yield config_1.sequelize.transaction(); // Начинаем транзакцию
     try {
@@ -161,9 +162,20 @@ const acceptEnrollment = (req, res) => __awaiter(void 0, void 0, void 0, functio
             status: EnrollmentStatus.ACCEPTED,
             teacherId, // Сохраняем ID учителя
         }, { transaction });
-        // 4. Фиксируем транзакцию
+        const user = yield User_1.User.findByPk(enrollment.userId, { transaction });
+        if (user) {
+            if (!user.enrolledDisciplineIds.includes(enrollment.disciplineId)) {
+                user.enrolledDisciplineIds = [
+                    ...user.enrolledDisciplineIds,
+                    enrollment.disciplineId,
+                ];
+            }
+            if (!user.teachers.includes(teacherId)) {
+                user.teachers = [...user.teachers, teacherId];
+            }
+            yield user.save({ transaction });
+        }
         yield transaction.commit();
-        // 5. Возвращаем обновленную заявку
         res.json(enrollment);
     }
     catch (error) {

@@ -30,7 +30,7 @@ const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const User_1 = require("../models/User");
 const express_validator_1 = require("express-validator");
 const sendEmain_1 = require("../utils/sendEmain");
-const token_1 = require("utils/token");
+const token_1 = require("../utils/token");
 const register = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     yield (0, express_validator_1.body)("email").isEmail().withMessage("Некорректный email").run(req);
     yield (0, express_validator_1.body)("password")

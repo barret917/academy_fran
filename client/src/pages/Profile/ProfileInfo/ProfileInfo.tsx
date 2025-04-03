@@ -20,7 +20,6 @@ import { useUserStore } from "@/entities/User/model";
 import { useParams } from "react-router-dom";
 import ProfileExitComponents from "@/shared/ui/ProfileExit/ProfileExit";
 import { Form, message } from "antd";
-import RebasePasswordComponents from "./ui/RebasePasswordComponents";
 
 const ProfileInfo = () => {
   const user = useUserStore((state) => state.user);
@@ -91,7 +90,8 @@ const ProfileInfo = () => {
           <Form.Item
             name="email"
             initialValue={user.email}
-            style={{ display: 'none' }}>
+            style={{ display: "none" }}
+          >
             <Input type="email" autoComplete="username" />
           </Form.Item>
           <Form.Item>

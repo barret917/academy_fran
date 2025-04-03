@@ -19,17 +19,17 @@ class User extends sequelize_1.Model {
     comparePassword(password) {
         return __awaiter(this, void 0, void 0, function* () {
             if (!password || !this.password) {
-                console.log("No password provided or user password is empty");
+                console.log('No password provided or user password is empty');
                 return false;
             }
             console.log(`Comparing: input='${password}', stored='${this.password}'`);
             try {
                 const result = yield bcryptjs_1.default.compare(password, this.password);
-                console.log("Comparison result:", result);
+                console.log('Comparison result:', result);
                 return result;
             }
             catch (error) {
-                console.error("Password comparison error:", error);
+                console.error('Password comparison error:', error);
                 return false;
             }
         });
@@ -37,9 +37,9 @@ class User extends sequelize_1.Model {
     static hashPassword(user) {
         return __awaiter(this, void 0, void 0, function* () {
             // Проверяем, что пароль был изменен и это не уже хешированное значение
-            if (user.changed("password")) {
+            if (user.changed('password')) {
                 // Если пароль уже хеширован (начинается с $2a$), не хешируем повторно
-                if (user.password.startsWith("$2a$")) {
+                if (user.password.startsWith('$2a$')) {
                     return;
                 }
                 try {
@@ -47,7 +47,7 @@ class User extends sequelize_1.Model {
                     user.password = yield bcryptjs_1.default.hash(user.password, salt);
                 }
                 catch (error) {
-                    console.error("Password hashing error:", error);
+                    console.error('Password hashing error:', error);
                     throw error;
                 }
             }
@@ -55,16 +55,16 @@ class User extends sequelize_1.Model {
     }
     static associate(models) {
         User.hasMany(models.Enrollment, {
-            foreignKey: "user_id",
-            as: "enrollments",
+            foreignKey: 'user_id',
+            as: 'enrollments',
         });
         User.hasMany(models.Certificate, {
-            foreignKey: "user_id",
-            as: "certificates",
+            foreignKey: 'user_id',
+            as: 'certificates',
         });
         User.hasMany(models.Order, {
-            foreignKey: "user_id",
-            as: "orders",
+            foreignKey: 'user_id',
+            as: 'orders',
         });
     }
 }
@@ -106,7 +106,7 @@ const initializeUserModel = (sequelize) => {
             type: sequelize_1.DataTypes.STRING,
             allowNull: false,
             validate: {
-                len: [6, 100], // Минимум 6 символов
+                len: [6, 100],
             },
         },
         email: {
@@ -123,9 +123,9 @@ const initializeUserModel = (sequelize) => {
             defaultValue: [],
         },
         role: {
-            type: sequelize_1.DataTypes.ENUM("user", "admin", "teacher"),
+            type: sequelize_1.DataTypes.ENUM('user', 'admin', 'teacher'),
             allowNull: false,
-            defaultValue: "user",
+            defaultValue: 'user',
         },
         confirmationCode: {
             type: sequelize_1.DataTypes.STRING,
@@ -136,16 +136,20 @@ const initializeUserModel = (sequelize) => {
             allowNull: false,
             defaultValue: false,
         },
+        teachers: {
+            type: sequelize_1.DataTypes.ARRAY(sequelize_1.DataTypes.INTEGER),
+            allowNull: true,
+        },
     }, {
         sequelize,
-        modelName: "User",
-        tableName: "users",
+        modelName: 'User',
+        tableName: 'users',
         timestamps: true,
         hooks: {
             beforeCreate: (user) => __awaiter(void 0, void 0, void 0, function* () {
                 yield User.hashPassword(user);
                 if (!user.role)
-                    user.role = "user";
+                    user.role = 'user';
                 user.isConfirmed = user.isConfirmed || false;
             }),
             beforeUpdate: (user) => __awaiter(void 0, void 0, void 0, function* () {

@@ -10,4 +10,6 @@ const router = express_1.default.Router();
 // Получение профиля текущего пользователя
 router.get("/profile/me", authMiddleware_1.authenticate, userController_1.getProfile);
 router.put("/profile/me", authMiddleware_1.authenticate, userController_1.updateProfile);
+router.get("/getAllStudents", userController_1.getAllStudents);
+router.delete('/students/:id', userController_1.deleteStudent);
 exports.default = router;

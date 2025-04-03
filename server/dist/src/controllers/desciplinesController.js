@@ -164,7 +164,7 @@ const deleteDiscipline = (req, res) => __awaiter(void 0, void 0, void 0, functio
         if (!discipline)
             return res.status(404).json({ error: 'Дисциплина не найдена' });
         yield discipline.destroy();
-        res.json({ message: 'Дисциплина успешно удалена' });
+        res.json({ succes: true });
     }
     catch (error) {
         res

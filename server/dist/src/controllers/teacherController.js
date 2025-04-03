@@ -16,10 +16,10 @@ exports.getTeacherEnrollments = exports.deleteTeacher = exports.updateTeacher = 
 const Teacher_1 = require("../models/Teacher");
 const Notification_1 = require("../models/Notification");
 const uuid_1 = require("uuid");
-const User_1 = require("models/User");
-const sendEmain_1 = require("utils/sendEmain");
+const User_1 = require("../models/User");
+const sendEmain_1 = require("../utils/sendEmain");
 const Enrollment_1 = __importDefault(require("../models/Enrollment"));
-const Discipline_1 = require("models/Discipline");
+const Discipline_1 = require("../models/Discipline");
 const { Enrollment, EnrollmentStatus } = Enrollment_1.default;
 const getAllTeachers = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
@@ -30,11 +30,12 @@ const getAllTeachers = (req, res) => __awaiter(void 0, void 0, void 0, function*
                 { association: "notifications" },
             ],
         });
-        res.json(teachers);
+        res.status(200).json(teachers);
     }
     catch (error) {
+        console.error("Ошибка при получении преподавателей:", error);
         res.status(500).json({
-            message: "Error getting teachers",
+            message: "Ошибка при получении преподавателей",
             error: error.message,
         });
     }
@@ -113,7 +114,6 @@ const markNotificationAsRead = (req, res) => __awaiter(void 0, void 0, void 0, f
     }
 });
 exports.markNotificationAsRead = markNotificationAsRead;
-// Генерация временного пароля
 const generateTempPassword = () => {
     return (0, uuid_1.v4)().replace(/-/g, "").substring(0, 10); // Пример: "a1b2c3d4e5"
 };
@@ -134,8 +134,8 @@ const createTeacherWithUser = (req, res) => __awaiter(void 0, void 0, void 0, fu
             role: "teacher",
             isConfirmed: true, // Пропускаем подтверждение email для учителей
             enrolledDisciplineIds: [],
+            teachers: [],
         });
-        // 2. Создаем учителя
         const teacher = yield Teacher_1.Teacher.create({
             userId: user.id,
             name,
@@ -147,7 +147,6 @@ const createTeacherWithUser = (req, res) => __awaiter(void 0, void 0, void 0, fu
             photo,
             students: [],
         });
-        // 3. Отправляем письмо с учетными данными
         const emailSubject = "Ваши учетные данные для Frantsuz Academy";
         const emailText = `Здравствуйте, ${name}!\n\n` +
             `Вы были зарегистрированы как преподаватель в Frantsuz Academy.\n\n` +
@@ -214,7 +213,7 @@ const deleteTeacher = (req, res) => __awaiter(void 0, void 0, void 0, function* 
             return res.status(404).json({ message: "Teacher not found" });
         }
         yield teacher.destroy();
-        res.json({ message: "Teacher deleted successfully" });
+        res.json({ succes: true });
     }
     catch (error) {
         res.status(500).json({

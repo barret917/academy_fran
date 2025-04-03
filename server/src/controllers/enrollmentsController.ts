@@ -1,11 +1,10 @@
 import { NextFunction, Request, Response } from "express";
 import EnrollmentModel from "../models/Enrollment";
 const { Enrollment, EnrollmentStatus } = EnrollmentModel;
-import { sequelize } from "config/config";
+import { sequelize } from "../config/config";
 import { Notification } from "../models/Notification";
-import { Teacher } from "models/Teacher";
-import { User } from "models/User";
-
+import { Teacher } from "../models/Teacher";
+import { User } from "../models/User";
 
 export const createEnrollment = async (req: Request, res: Response) => {
   const transaction = await sequelize.transaction(); // Начинаем транзакцию
@@ -172,26 +171,25 @@ export const acceptEnrollment = async (req: Request, res: Response) => {
       { transaction }
     );
 
-   const user = await User.findByPk(enrollment.userId, { transaction });
+    const user = await User.findByPk(enrollment.userId, { transaction });
 
-   if (user) {
-     if (!user.enrolledDisciplineIds.includes(enrollment.disciplineId)) {
-       user.enrolledDisciplineIds = [
-         ...user.enrolledDisciplineIds,
-         enrollment.disciplineId,
-       ];
-     }
+    if (user) {
+      if (!user.enrolledDisciplineIds.includes(enrollment.disciplineId)) {
+        user.enrolledDisciplineIds = [
+          ...user.enrolledDisciplineIds,
+          enrollment.disciplineId,
+        ];
+      }
 
-     if (!user.teachers.includes(teacherId)) {
-       user.teachers = [...user.teachers, teacherId];
-     }
+      if (!user.teachers.includes(teacherId)) {
+        user.teachers = [...user.teachers, teacherId];
+      }
 
-     await user.save({ transaction });
-   }
-    
+      await user.save({ transaction });
+    }
 
     await transaction.commit();
-    
+
     res.json(enrollment);
   } catch (error: any) {
     await transaction.rollback();

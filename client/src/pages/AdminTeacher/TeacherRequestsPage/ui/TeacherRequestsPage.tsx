@@ -16,13 +16,12 @@ import {
   ActionsContainer,
   RequestCard,
   StyledContainer,
-<<<<<<< HEAD
 } from "./TeacherRequestsPage.styled";
-import { getAllTeachers, getAllEnrollMents } from "@/shared/api/endpoints";
-=======
-} from './TeacherRequestsPage.styled';
-import { getAllTeachers, getAllEnrollMents, changeEnrollMent } from '@/shared/api/endpoints';
->>>>>>> 22ef78b (Коммит перед переходом на гитхаб)
+import {
+  getAllTeachers,
+  getAllEnrollMents,
+  changeEnrollMent,
+} from "@/shared/api/endpoints";
 
 const { Title, Text } = Typography;
 
@@ -68,8 +67,8 @@ const TeacherRequestsPage = () => {
         ]);
 
         const foundTeacher = teachers.find((t: any) => t.userId === user.id);
-        console.log(foundTeacher)
-        setIdTeacher(foundTeacher);//айдишник нашего учителя
+        console.log(foundTeacher);
+        setIdTeacher(foundTeacher); //айдишник нашего учителя
         if (!foundTeacher) {
           message.warning("Вы не зарегистрированы как преподаватель");
           return;
@@ -119,16 +118,9 @@ const TeacherRequestsPage = () => {
       return;
     }
     try {
-
       setLoading(true);
-<<<<<<< HEAD
       const endpoint = `${BACKEND_LINK}/api/enrollments/${enrollmentId}/${
         newStatus === "accepted" ? "accept" : "reject"
-=======
-
-      const endpoint = `${enrollmentId}/${
-        newStatus === 'accepted' ? 'accept' : 'reject'
->>>>>>> 22ef78b (Коммит перед переходом на гитхаб)
       }`;
 
       await changeEnrollMent(endpoint, { teacherId: currentTeacher.id });
@@ -245,7 +237,7 @@ const TeacherRequestsPage = () => {
   if (!currentTeacher) {
     return (
       <StyledContainer>
-        <Spin fullscreen/>
+        <Spin fullscreen />
       </StyledContainer>
     );
   }

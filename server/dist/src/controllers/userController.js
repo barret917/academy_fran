@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.changePassword = exports.updateProfile = exports.getProfile = void 0;
+exports.deleteStudent = exports.getAllStudents = exports.changePassword = exports.updateProfile = exports.getProfile = void 0;
 const express_validator_1 = require("express-validator");
 const User_1 = require("../models/User");
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
@@ -101,3 +101,40 @@ const changePassword = (req, res) => __awaiter(void 0, void 0, void 0, function*
     }
 });
 exports.changePassword = changePassword;
+const getAllStudents = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const students = yield User_1.User.findAll({
+            where: { role: 'user' },
+            attributes: {
+                exclude: [
+                    'password',
+                    'confirmationCode',
+                    'isConfirmed',
+                    'created_at',
+                    'updated_at',
+                ],
+            },
+            order: [['lastName', 'ASC']],
+        });
+        return res.json(students);
+    }
+    catch (error) {
+        console.error('Не удалось получить всех студентов', error);
+        return res.status(500).json({ message: 'Internal Server Error' });
+    }
+});
+exports.getAllStudents = getAllStudents;
+const deleteStudent = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { id } = req.params;
+        const student = yield User_1.User.findByPk(id);
+        if (!student)
+            return res.status(404).json({ error: 'Студент не найден' });
+        yield student.destroy();
+        return res.status(200).json({ success: true });
+    }
+    catch (error) {
+        return res.status(500).json({ message: 'Interval Server Error' });
+    }
+});
+exports.deleteStudent = deleteStudent;

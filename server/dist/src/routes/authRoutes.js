@@ -14,7 +14,9 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const authController_1 = require("../controllers/authController");
-const authMiddleware_1 = require("middlewares/authMiddleware");
+const authMiddleware_1 = require("../middlewares/authMiddleware");
+const userController_1 = require("../controllers/userController");
+const authMiddlewareCompose_1 = __importDefault(require("../middlewares/authMiddlewareCompose"));
 const router = express_1.default.Router();
 router.post("/register", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
@@ -29,6 +31,15 @@ router.post("/login", (req, res) => __awaiter(void 0, void 0, void 0, function* 
         yield (0, authController_1.login)(req, res);
     }
     catch (error) {
+        res.status(500).json({ message: "Internal server error" });
+    }
+}));
+router.post("/change-password", authMiddlewareCompose_1.default, (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        yield (0, userController_1.changePassword)(req, res);
+    }
+    catch (error) {
+        console.error("Error in change-password route:", error);
         res.status(500).json({ message: "Internal server error" });
     }
 }));

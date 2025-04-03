@@ -39,7 +39,7 @@ const deleteQuestion = (req, res) => __awaiter(void 0, void 0, void 0, function*
             return res.status(404).json({ message: "Вопрос не найден" });
         }
         yield question.destroy();
-        res.json({ message: "Вопрос удалён" });
+        res.json({ success: true });
     }
     catch (error) {
         res.status(500).json({ message: "Ошибка при удалении вопроса", error });

@@ -3,9 +3,9 @@ import { Teacher } from "../models/Teacher";
 import { Notification } from "../models/Notification";
 import { v4 as uuidv4 } from "uuid";
 import { User } from "../models/User";
-import { sendEmail } from "utils/sendEmain";
+import { sendEmail } from "../utils/sendEmain";
 import EnrollmentModel from "../models/Enrollment";
-import { Discipline } from "models/Discipline";
+import { Discipline } from "../models/Discipline";
 const { Enrollment, EnrollmentStatus } = EnrollmentModel;
 
 export const getAllTeachers = async (req: Request, res: Response) => {

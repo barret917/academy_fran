@@ -1,30 +1,30 @@
-import { Layout, Content, Footer } from './App.style';
-import { GlobalStyle } from './GlobalStyle';
-import { Header } from '@widgets/Header';
-import { FooterComponent } from '@/widgets/Footer';
-import { Home } from '@/pages/Home/Home';
-import { Course } from '@/pages/Course/ui/Course';
-import { Routes, Route } from 'react-router-dom';
-import { TeacherProfile } from '@/pages/Teacher';
-import { useScrollTop } from '@/shared/hooks/useScrollTop';
-import { lazy, Suspense, useEffect } from 'react';
-import { useUserStore } from '@/entities/User/model';
-import { useAuthHydration } from '@/shared/hooks/useAuthHydration';
-import { PrivateRoute } from '@/shared/private/PrivateRouter';
-import { MyCourses } from '@/pages/Profile/ProfileCourse/ui/ProfileCourse';
+import { Layout, Content, Footer } from "./App.style";
+import { GlobalStyle } from "./GlobalStyle";
+import { Header } from "@widgets/Header";
+import { FooterComponent } from "@/widgets/Footer";
+import { Home } from "@/pages/Home/Home";
+import { Course } from "@/pages/Course/ui/Course";
+import { Routes, Route } from "react-router-dom";
+import { TeacherProfile } from "@/pages/Teacher";
+import { useScrollTop } from "@/shared/hooks/useScrollTop";
+import { lazy, Suspense, useEffect } from "react";
+import { useUserStore } from "@/entities/User/model";
+import { useAuthHydration } from "@/shared/hooks/useAuthHydration";
+import { PrivateRoute } from "@/shared/private/PrivateRouter";
+import { MyCourses } from "@/pages/Profile/ProfileCourse/ui/ProfileCourse";
 const AdmissionDisciplin = lazy(
-  () => import('@/pages/AdmissionDisciplin/AdmissionDisciplin'),
+  () => import("@/pages/AdmissionDisciplin/AdmissionDisciplin")
 );
-const AdminPanel = lazy(() => import('@/pages/Admin/Admin'));
-import Profile from '@/pages/Profile/Profile';
-import ProfileInfo from '@/pages/Profile/ProfileInfo';
+const AdminPanel = lazy(() => import("@/pages/Admin/Admin"));
+import Profile from "@/pages/Profile/Profile";
+import ProfileInfo from "@/pages/Profile";
 const ProfileCertificate = lazy(
-  () => import('@/pages/Profile/ProfileCertificate'),
+  () => import("@/pages/Profile/ProfileCertificate")
 );
-const ProfileHistory = lazy(() => import('@/pages/Profile/ProfileHistory'));
-const AdminTeacher = lazy(() => import('@/pages/AdminTeacher/AdminTeacher'));
+const ProfileHistory = lazy(() => import("@/pages/Profile/ProfileHistory"));
+const AdminTeacher = lazy(() => import("@/pages/AdminTeacher/AdminTeacher"));
 const TeacherRequestsPage = lazy(
-  () => import('@/pages/AdminTeacher/TeacherRequestsPage'),
+  () => import("@/pages/AdminTeacher/TeacherRequestsPage")
 );
 
 function App() {
@@ -59,7 +59,7 @@ function App() {
                 </Suspense>
               }
             />
-            {user?.role == 'user' ? (
+            {user?.role == "user" ? (
               <>
                 <Route
                   path="/profile/:userId"
@@ -111,7 +111,7 @@ function App() {
               </>
             ) : null}
 
-            {user?.role == 'admin' ? (
+            {user?.role == "admin" ? (
               <Route
                 path="/profile/admin"
                 element={
@@ -122,7 +122,7 @@ function App() {
               />
             ) : null}
 
-            {user?.role == 'teacher' ? (
+            {user?.role == "teacher" ? (
               <>
                 <Route
                   path="/teacher/:infoId/info"
