@@ -11,7 +11,7 @@ interface DisciplineItem {
 
 export const DisciplinesGrid = () => {
   const [disciplines, setDisciplines] = useState<DisciplineItem[]>([]);
-
+console.log(disciplines)
   useEffect(() => {
     const fetchData = async () => {
       const data = await getAllDisciplines();

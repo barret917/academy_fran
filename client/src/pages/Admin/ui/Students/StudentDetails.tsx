@@ -24,7 +24,7 @@ const StyledDescriptions = styled(Descriptions)`
 `;
 
 const StudentDetails = ({ visible, student, onClose }: any) => {
-  
+  console.log(student)
   return (
     <Modal
       title="Детали студента"

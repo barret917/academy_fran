@@ -1,102 +1,126 @@
-import { Tag, Breakpoint } from "antd";
-import { Container, ResponsiveTable, Title } from "./ProfileHistory.styled";
-import { useEffect, useState } from "react";
-import axios from "axios";
-import { useUserStore } from "@/entities/User/model";
+import { Tag } from 'antd';
+import { Container, ResponsiveTable, Title } from './ProfileHistory.styled';
+import { useEffect, useState } from 'react';
+import { getAllEnrollmentById } from '@/shared/api/endpoints';
+import { useUserStore } from '@/entities/User/model';
+import axios from 'axios';
 
-const dataSource = [
-  {
-    key: "1",
-    orderId: "ORD123456",
-    date: "2023-10-01",
-    status: "Доставлен",
-    amount: "5000 руб.",
-  },
-  {
-    key: "2",
-    orderId: "ORD123457",
-    date: "2023-10-05",
-    status: "В обработке",
-    amount: "3000 руб.",
-  },
-  {
-    key: "3",
-    orderId: "ORD123458",
-    date: "2023-10-10",
-    status: "Отменен",
-    amount: "2000 руб.",
-  },
-];
+interface Enrollment {
+  id: number;
+  classType: 'Групповые занятия' | 'Индивидуальное';
+  lessonsCount: number;
+  completedLessons?: number;
+  startDate: string;
+  status: 'accepted' | 'pending';
+  totalPrice: number;
+  discipline?: {
+    name: string;
+  };
+}
 
-const columns = [
+const getStatusText = (status: string) => {
+  switch (status) {
+    case 'accepted':
+      return 'Принят';
+    default:
+      return 'Ожидает';
+  }
+};
+
+
+const columns: any = [
   {
-    title: "Номер заказа",
-    dataIndex: "orderId",
-    key: "orderId",
-    responsive: ["md" as Breakpoint],
+    title: 'Курс',
+    dataIndex: 'courseName',
+    key: 'courseName',
   },
   {
-    title: "Дата",
-    dataIndex: "date",
-    key: "date",
-    responsive: ["md" as Breakpoint],
+    title: 'Тип',
+    dataIndex: 'classType',
+    key: 'classType',
   },
   {
-    title: "Статус",
-    dataIndex: "status",
-    key: "status",
-    render: (status: any) => {
-      let color = "";
+    title: 'Занятий',
+    dataIndex: 'lessonsCount',
+    key: 'lessonsCount',
+  },
+  {
+    title: 'Пройдено',
+    dataIndex: 'completedLessons',
+    key: 'completedLessons',
+  },
+  {
+    title: 'Дата начала',
+    dataIndex: 'startDate',
+    key: 'startDate',
+  },
+  {
+    title: 'Статус',
+    dataIndex: 'status',
+    key: 'status',
+    render: (status: string) => {
+      let color = 'gray';
       switch (status) {
-        case "Доставлен":
-          color = "green";
+        case 'accepted':
+          color = 'green';
           break;
-        case "В обработке":
-          color = "blue";
-          break;
-        case "Отменен":
-          color = "red";
-          break;
-        default:
-          color = "gray";
+       
       }
-      return <Tag color={color}>{status}</Tag>;
+      return <Tag color={color}>{getStatusText(status)}</Tag>;
     },
   },
   {
-    title: "Сумма",
-    dataIndex: "amount",
-    key: "amount",
-    responsive: ["md" as Breakpoint],
+    title: 'Сумма',
+    dataIndex: 'amount',
+    key: 'amount',
   },
 ];
 
 const ProfileHistory = () => {
+  const user = useUserStore((state) => state.user);
+  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!user.id) return;
+      try {
+        const response = await getAllEnrollmentById(user.id);
+        // const responsetwo = await axios.get(
+        //   'http://localhost:3001/api/enrollments',
+        // );
+        // console.log(responsetwo.data , 'responsetwo');
+        setEnrollments(response);
+        console.log(response);
+      } catch (error) {
+        console.error('Ошибка при получении данных:', error);
+      }
+    };
+
+    fetchData();
+  }, [user.id]);
+
+  const dataSource = enrollments.map((enroll) => ({
+    keyuser: enroll.id,
+    courseName: enroll.discipline?.name,
+    classType: enroll.classType === 'Групповые занятия' ? 'Групповое' : 'Индивидуальное',
+    lessonsCount: enroll.lessonsCount,
+    completedLessons: enroll.completedLessons || 0,
+    startDate: new Date(enroll.startDate).toLocaleDateString(),
+    status: enroll.status,
+    amount: `${enroll.totalPrice||'0'} ₽`,
+  }));
+
   return (
     <Container>
       <Title>История заказов</Title>
       <ResponsiveTable
-        dataSource={dataSource}
+        dataSource={dataSource as any} 
         columns={columns}
+        rowKey="keyuser"
         pagination={false}
         scroll={{ x: true }}
-        onRow={(record) => ({
-          onClick: () => {}, // Пустой обработчик для типизации
-          // Добавляем data-label для каждой ячейки
-          "data-label": (column: any) => {
-            switch (column.key) {
-              case "orderId":
-                return "Номер заказа";
-              case "date":
-                return "Дата";
-              case "status":
-                return "Статус";
-              case "amount":
-                return "Сумма";
-              default:
-                return "";
-            }
-          },
+        onRow={() => ({
+          onClick: () => {},
         })}
       />
     </Container>

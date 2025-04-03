@@ -16,8 +16,13 @@ import {
   ActionsContainer,
   RequestCard,
   StyledContainer,
+<<<<<<< HEAD
 } from "./TeacherRequestsPage.styled";
 import { getAllTeachers, getAllEnrollMents } from "@/shared/api/endpoints";
+=======
+} from './TeacherRequestsPage.styled';
+import { getAllTeachers, getAllEnrollMents, changeEnrollMent } from '@/shared/api/endpoints';
+>>>>>>> 22ef78b (Коммит перед переходом на гитхаб)
 
 const { Title, Text } = Typography;
 
@@ -63,8 +68,8 @@ const TeacherRequestsPage = () => {
         ]);
 
         const foundTeacher = teachers.find((t: any) => t.userId === user.id);
-
-        setIdTeacher(foundTeacher);
+        console.log(foundTeacher)
+        setIdTeacher(foundTeacher);//айдишник нашего учителя
         if (!foundTeacher) {
           message.warning("Вы не зарегистрированы как преподаватель");
           return;
@@ -113,14 +118,20 @@ const TeacherRequestsPage = () => {
       message.warning("Преподаватель не найден");
       return;
     }
-
     try {
+
       setLoading(true);
+<<<<<<< HEAD
       const endpoint = `${BACKEND_LINK}/api/enrollments/${enrollmentId}/${
         newStatus === "accepted" ? "accept" : "reject"
+=======
+
+      const endpoint = `${enrollmentId}/${
+        newStatus === 'accepted' ? 'accept' : 'reject'
+>>>>>>> 22ef78b (Коммит перед переходом на гитхаб)
       }`;
 
-      await axios.post(endpoint, { teacherId: currentTeacher.id });
+      await changeEnrollMent(endpoint, { teacherId: currentTeacher.id });
 
       setRequests((prev) =>
         prev.map((request) =>
@@ -234,7 +245,7 @@ const TeacherRequestsPage = () => {
   if (!currentTeacher) {
     return (
       <StyledContainer>
-        <Spin tip="Загрузка данных..." />
+        <Spin fullscreen/>
       </StyledContainer>
     );
   }
