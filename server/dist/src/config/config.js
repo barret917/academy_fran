@@ -6,7 +6,7 @@ const config = {
     development: {
         username: process.env.DB_USERNAME || "postgres",
         password: process.env.DB_PASSWORD || "123",
-        database: process.env.DB_NAME || "frantsuz_curse",
+        database: process.env.DB_NAME || "frantsuz_db",
         host: process.env.DB_HOST || "db",
         dialect: "postgres",
         define: {

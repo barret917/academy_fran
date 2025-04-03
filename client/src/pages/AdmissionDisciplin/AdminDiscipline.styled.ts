@@ -1,5 +1,7 @@
-import styled from 'styled-components';
-import { Button, Radio } from 'antd';
+import { MEDIA } from "@/shared/constants/media";
+import { Button } from "antd";
+import styled from "styled-components";
+
 
 export const GlobalContainer = styled.div`
   display: flex;
@@ -19,11 +21,6 @@ export const Section = styled.div`
   margin-bottom: 20px;
 `;
 
-export const TitleDes = styled.h2`
-  text-align: center;
-  margin-bottom: 20px;
-`;
-
 export const StyledButton = styled(Button)`
   background: linear-gradient(135deg, #8b6f34, #bfa55a);
   color: white;
@@ -37,45 +34,32 @@ export const StyledButton = styled(Button)`
 `;
 
 export const PaymentInfo = styled.div`
+  background: white;
   padding: 20px;
   border-radius: 10px;
   margin-bottom: 20px;
 `;
 
-export const PaymentMethod = styled.div`
-  padding: 20px;
-  border-radius: 10px;
-`;
-
-export const CardForm = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-`;
-
-export const RadioComponents = styled(Radio)`
-  .ant-radio-inner {
-    height: 25px;
-    width: 25px;
-  }
-`;
-
-export const PaySum = styled.p`
-  margin-top: 30px;
+export const TotalSum = styled.p`
   font-size: 20px;
-  font-weight: bold;
+  font-weight: 700;
+  margin-top: 30px;
 `;
 
-export const ButtonContainer = styled.div`
-  display: flex;
-  justify-content: space-between;
+export const Title = styled.h2`
+  text-align: center;
+  margin-bottom: 30px;
 `;
 
-export const PayContainer = styled.div`
+export const ButtonContainer = styled.div``;
+
+export const PaymantContainer = styled.div`
   display: flex;
   flex-direction: row-reverse;
   align-items: center;
-  justify-content: space-around;
-`;
+  justify-content: space-between;
 
-export const PaySmallContainer = styled.div``;
+  ${MEDIA.tablet} {
+    flex-direction: column;
+  }
+`;
