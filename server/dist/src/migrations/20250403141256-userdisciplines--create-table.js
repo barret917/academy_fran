@@ -11,20 +11,37 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 module.exports = {
     up(queryInterface, Sequelize) {
         return __awaiter(this, void 0, void 0, function* () {
-            yield queryInterface.addColumn("users", "confirmationCode", {
-                type: Sequelize.STRING,
-                allowNull: true,
-            });
-            yield queryInterface.addColumn("users", "isConfirmed", {
-                type: Sequelize.BOOLEAN,
-                defaultValue: false,
+            yield queryInterface.createTable("your_table_name", {
+                id: {
+                    type: Sequelize.INTEGER,
+                    allowNull: false,
+                    autoIncrement: true,
+                    primaryKey: true,
+                },
+                created_at: {
+                    type: Sequelize.DATE,
+                    allowNull: false,
+                    defaultValue: Sequelize.fn("NOW"),
+                },
+                updated_at: {
+                    type: Sequelize.DATE,
+                    allowNull: false,
+                    defaultValue: Sequelize.fn("NOW"),
+                },
+                discipline_id: {
+                    type: Sequelize.INTEGER,
+                    allowNull: false,
+                },
+                user_id: {
+                    type: Sequelize.INTEGER,
+                    allowNull: false,
+                },
             });
         });
     },
     down(queryInterface, Sequelize) {
         return __awaiter(this, void 0, void 0, function* () {
-            yield queryInterface.removeColumn("users", "confirmationCode");
-            yield queryInterface.removeColumn("users", "isConfirmed");
+            yield queryInterface.dropTable("your_table_name");
         });
     },
 };

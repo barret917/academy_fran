@@ -8,75 +8,76 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-Object.defineProperty(exports, "__esModule", { value: true });
-// Файл: migrations/XXXXXX-create-users-table.ts
-const sequelize_1 = require("sequelize");
 module.exports = {
     up(queryInterface, Sequelize) {
         return __awaiter(this, void 0, void 0, function* () {
-            yield queryInterface.createTable("users", {
+            yield queryInterface.createTable("enrollments", {
                 id: {
                     type: Sequelize.INTEGER,
+                    allowNull: false,
                     autoIncrement: true,
                     primaryKey: true,
                 },
-                firstName: {
-                    type: Sequelize.STRING,
-                    allowNull: false,
-                },
-                lastName: {
-                    type: Sequelize.STRING,
-                    allowNull: false,
-                },
-                birthDate: {
-                    type: Sequelize.DATE,
+                teacher_id: {
+                    type: Sequelize.INTEGER,
                     allowNull: true,
                 },
-                phone: {
-                    type: Sequelize.STRING,
-                    allowNull: false,
-                },
-                password: {
-                    type: Sequelize.STRING,
-                    allowNull: false,
-                },
-                email: {
-                    type: Sequelize.STRING,
-                    allowNull: false,
-                },
-                enrolledDisciplineIds: {
-                    type: Sequelize.ARRAY(Sequelize.INTEGER),
-                    allowNull: false,
-                    defaultValue: [],
-                },
-                role: {
-                    type: Sequelize.ENUM("user", "admin", "teacher"),
-                    allowNull: false,
-                    defaultValue: "user",
-                },
-                confirmationCode: {
-                    type: Sequelize.STRING,
+                discipline_id: {
+                    type: Sequelize.INTEGER,
                     allowNull: true,
                 },
-                isConfirmed: {
-                    type: Sequelize.BOOLEAN,
+                status: {
+                    type: Sequelize.ENUM("pending"), // USER-DEFINED (enum)
                     allowNull: false,
-                    defaultValue: false,
                 },
-                createdAt: {
+                lessons_count: {
+                    type: Sequelize.INTEGER,
+                    allowNull: false,
+                },
+                people_count: {
+                    type: Sequelize.ARRAY(Sequelize.INTEGER), // Массив чисел
+                    allowNull: false,
+                },
+                enrollment_date: {
                     type: Sequelize.DATE,
                     allowNull: false,
                 },
-                updatedAt: {
+                start_date: {
                     type: Sequelize.DATE,
+                    allowNull: false,
+                },
+                user_id: {
+                    type: Sequelize.INTEGER,
+                    allowNull: true,
+                },
+                created_at: {
+                    type: Sequelize.DATE,
+                    allowNull: false,
+                    defaultValue: Sequelize.fn("NOW"),
+                },
+                updated_at: {
+                    type: Sequelize.DATE,
+                    allowNull: false,
+                    defaultValue: Sequelize.fn("NOW"),
+                },
+                discipline_title: {
+                    type: Sequelize.STRING, // character varying
+                    allowNull: false,
+                },
+                class_type: {
+                    type: Sequelize.STRING, // character varying
+                    allowNull: false,
+                },
+                start_time: {
+                    type: Sequelize.STRING, // character varying
                     allowNull: false,
                 },
             });
         });
     },
-    down(queryInterface) {
+    down(queryInterface, Sequelize) {
         return __awaiter(this, void 0, void 0, function* () {
-            yield queryInterface.dropTable("users");
+            yield queryInterface.dropTable("enrollments");
         });
     },
 };
