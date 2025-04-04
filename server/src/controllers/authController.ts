@@ -38,14 +38,7 @@ export const register = async (req: Request, res: Response) => {
   try {
     const existingUserByEmail = await User.findOne({
       where: { email },
-      attributes: [
-        "id",
-        "firstName",
-        "lastName",
-        "email",
-        "isConfirmed",
-        "password",
-      ],
+      attributes: { exclude: ["teachers"] }, // Исключаем teachers
     });
 
     if (existingUserByEmail?.isConfirmed) {
@@ -55,7 +48,17 @@ export const register = async (req: Request, res: Response) => {
       });
     }
 
-    const existingUserByPhone = await User.findOne({ where: { phone } });
+    const existingUserByPhone = await User.findOne({
+      where: { phone },
+      attributes: [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "phone",
+        "isConfirmed",
+      ],
+    });
     if (existingUserByPhone) {
       return res.status(400).json({
         success: false,
