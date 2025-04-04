@@ -92,7 +92,7 @@ services:
       - minio_data:/data
     ports:
       - "9000:9000"  # Важно: используйте ports вместо expose
-    - "9001:9001"
+      - "9001:9001"
     networks:
       - backend_network
 
