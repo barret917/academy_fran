@@ -56,33 +56,22 @@ const register = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     }
     const { firstName, lastName, birthDate, phone, email, password, role } = req.body;
     try {
-        const existingUserByEmail = yield User_1.User.findOne({
-            where: { email },
-            attributes: { exclude: ["teachers"] },
-        });
+        // Проверка существующего пользователя
+        const existingUserByEmail = yield User_1.User.findOne({ where: { email } });
         if (existingUserByEmail === null || existingUserByEmail === void 0 ? void 0 : existingUserByEmail.isConfirmed) {
             return res.status(400).json({
                 success: false,
                 message: "Пользователь с этим email уже зарегистрирован",
             });
         }
-        const existingUserByPhone = yield User_1.User.findOne({
-            where: { phone },
-            attributes: [
-                "id",
-                "firstName",
-                "lastName",
-                "email",
-                "phone",
-                "isConfirmed",
-            ],
-        });
+        const existingUserByPhone = yield User_1.User.findOne({ where: { phone } });
         if (existingUserByPhone) {
             return res.status(400).json({
                 success: false,
                 message: "Этот номер телефона уже используется",
             });
         }
+        // Создание/обновление пользователя
         const confirmationCode = crypto_1.default.randomInt(100000, 999999).toString();
         const userData = {
             firstName,
@@ -91,7 +80,7 @@ const register = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
             phone,
             email,
             password,
-            role: role || "user" || "teacher",
+            role: role || "user",
             confirmationCode,
             isConfirmed: false,
             enrolledDisciplineIds: [],
@@ -101,20 +90,7 @@ const register = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
             yield user.update(userData);
         }
         else {
-            user = yield User_1.User.create(userData, {
-                fields: [
-                    "id",
-                    "firstName",
-                    "lastName",
-                    "email",
-                    "phone",
-                    "role",
-                    "isConfirmed",
-                    "birthDate",
-                    "confirmationCode",
-                    "enrolledDisciplineIds",
-                ],
-            });
+            user = yield User_1.User.create(userData);
         }
         // Отправка email (лучше вынести в очередь)
         yield (0, sendEmain_1.sendEmail)(email, "Подтверждение регистрации", `Для завершения регистрации введите код: ${confirmationCode}`);

@@ -36,11 +36,8 @@ export const register = async (req: Request, res: Response) => {
     req.body;
 
   try {
-    const existingUserByEmail = await User.findOne({
-      where: { email },
-      attributes: { exclude: ["teachers"] },
-    });
-
+    // Проверка существующего пользователя
+    const existingUserByEmail = await User.findOne({ where: { email } });
     if (existingUserByEmail?.isConfirmed) {
       return res.status(400).json({
         success: false,
@@ -48,17 +45,7 @@ export const register = async (req: Request, res: Response) => {
       });
     }
 
-    const existingUserByPhone = await User.findOne({
-      where: { phone },
-      attributes: [
-        "id",
-        "firstName",
-        "lastName",
-        "email",
-        "phone",
-        "isConfirmed",
-      ],
-    });
+    const existingUserByPhone = await User.findOne({ where: { phone } });
     if (existingUserByPhone) {
       return res.status(400).json({
         success: false,
@@ -66,6 +53,7 @@ export const register = async (req: Request, res: Response) => {
       });
     }
 
+    // Создание/обновление пользователя
     const confirmationCode = crypto.randomInt(100000, 999999).toString();
     const userData = {
       firstName,
@@ -74,7 +62,7 @@ export const register = async (req: Request, res: Response) => {
       phone,
       email,
       password,
-      role: role || "user" || "teacher",
+      role: role || "user",
       confirmationCode,
       isConfirmed: false,
       enrolledDisciplineIds: [],
@@ -84,20 +72,7 @@ export const register = async (req: Request, res: Response) => {
     if (user) {
       await user.update(userData);
     } else {
-      user = await User.create(userData, {
-        fields: [
-          "id",
-          "firstName",
-          "lastName",
-          "email",
-          "phone",
-          "role",
-          "isConfirmed",
-          "birthDate",
-          "confirmationCode",
-          "enrolledDisciplineIds",
-        ],
-      });
+      user = await User.create(userData);
     }
 
     // Отправка email (лучше вынести в очередь)
