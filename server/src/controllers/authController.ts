@@ -8,71 +8,90 @@ import { sendEmail } from "../utils/sendEmain";
 import { generateTokens } from "../utils/token";
 
 export const register = async (req: Request, res: Response) => {
-  await body("email").isEmail().withMessage("Некорректный email").run(req);
+  // Расширенная валидация
+  await body("email").isEmail().normalizeEmail().run(req);
   await body("password")
-    .isLength({ min: 6 })
-    .withMessage("Пароль должен содержать минимум 6 символов")
+    .isLength({ min: 8 })
+    .withMessage("Пароль должен содержать минимум 8 символов")
+    .matches(/[0-9]/)
+    .withMessage("Пароль должен содержать хотя бы одну цифру")
+    .matches(/[a-zA-Z]/)
+    .withMessage("Пароль должен содержать хотя бы одну букву")
     .run(req);
+  await body("firstName").notEmpty().trim().run(req);
+  await body("lastName").notEmpty().trim().run(req);
+  await body("phone").isMobilePhone("any").run(req);
+  await body("birthDate").isISO8601().toDate().run(req);
 
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
-    return res.status(400).json({ success: false, errors: errors.array() });
+    return res.status(400).json({
+      success: false,
+      message: "Ошибка валидации",
+      errors: errors.array(),
+    });
   }
 
   const { firstName, lastName, birthDate, phone, email, password, role } =
     req.body;
 
   try {
-    let user = await User.findOne({ where: { email } });
-
-    if (user) {
-      if (user.isConfirmed) {
-        return res.status(400).json({
-          success: false,
-          message: "Пользователь уже зарегистрирован",
-        });
-      } else {
-        user.confirmationCode = crypto.randomInt(100000, 999999).toString();
-        await user.save();
-      }
-    } else {
-      const existingUserByPhone = await User.findOne({ where: { phone } });
-      if (existingUserByPhone) {
-        return res.status(400).json({
-          success: false,
-          message: "Этот номер телефона уже используется",
-        });
-      }
-
-      // const hashedPassword = await bcrypt.hash(password, 10);
-
-      user = await User.create({
-        firstName,
-        lastName,
-        birthDate,
-        phone,
-        email,
-        password: password,
-        role: role || "user",
-        confirmationCode: crypto.randomInt(100000, 999999).toString(),
-        enrolledDisciplineIds: [],
-        isConfirmed: false,
+    // Проверка существующего пользователя
+    const existingUserByEmail = await User.findOne({ where: { email } });
+    if (existingUserByEmail?.isConfirmed) {
+      return res.status(400).json({
+        success: false,
+        message: "Пользователь с этим email уже зарегистрирован",
       });
     }
 
+    const existingUserByPhone = await User.findOne({ where: { phone } });
+    if (existingUserByPhone) {
+      return res.status(400).json({
+        success: false,
+        message: "Этот номер телефона уже используется",
+      });
+    }
+
+    // Создание/обновление пользователя
+    const confirmationCode = crypto.randomInt(100000, 999999).toString();
+    const userData = {
+      firstName,
+      lastName,
+      birthDate,
+      phone,
+      email,
+      password,
+      role: role || "user",
+      confirmationCode,
+      isConfirmed: false,
+      enrolledDisciplineIds: [],
+    };
+
+    let user = existingUserByEmail;
+    if (user) {
+      await user.update(userData);
+    } else {
+      user = await User.create(userData);
+    }
+
+    // Отправка email (лучше вынести в очередь)
     await sendEmail(
       email,
       "Подтверждение регистрации",
-      `Ваш код: ${user.confirmationCode}`
+      `Для завершения регистрации введите код: ${confirmationCode}`
     );
 
-    res.status(201).json({ success: true, message: "Код отправлен на email" });
+    // Не возвращаем код подтверждения в ответе
+    return res.status(201).json({
+      success: true,
+      message: "Код подтверждения отправлен на ваш email",
+    });
   } catch (error: any) {
-    console.error("🔥 Ошибка при регистрации:", error);
-    res.status(500).json({
+    console.error("Ошибка при регистрации:", error);
+    return res.status(500).json({
       success: false,
       message: "Ошибка при регистрации",
-      error: error.message,
     });
   }
 };
@@ -109,11 +128,9 @@ export const confirmCode = async (req: Request, res: Response) => {
     res.status(500).json({ success: false, message: "Ошибка сервера" });
   }
 };
-
 export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body;
 
-  // Валидация входных данных
   if (!email || !password) {
     return res.status(400).json({
       success: false,
@@ -122,7 +139,19 @@ export const login = async (req: Request, res: Response) => {
   }
 
   try {
-    const user = await User.findOne({ where: { email } });
+    // Явно указываем какие атрибуты выбирать
+    const user = await User.findOne({
+      where: { email },
+      attributes: [
+        "id",
+        "email",
+        "password",
+        "firstName",
+        "lastName",
+        "role",
+        "isConfirmed",
+      ],
+    });
 
     if (!user) {
       console.log(`Пользователь с email ${email} не найден`);
@@ -144,17 +173,6 @@ export const login = async (req: Request, res: Response) => {
         success: false,
         message: "Неверный email или пароль",
       });
-    }
-    {
-      /*
-      if (!user.isConfirmed) {
-        console.log(`Email ${email} не подтвержден`);
-        return res.status(403).json({
-          success: false,
-          message: "Email не подтвержден. Пожалуйста, подтвердите ваш email.",
-        });
-      }
-      */
     }
 
     const payload = {
@@ -189,7 +207,6 @@ export const login = async (req: Request, res: Response) => {
     });
   }
 };
-
 export const forgotPassword = async (req: Request, res: Response) => {
   await body("email").isEmail().withMessage("Некорректный email").run(req);
 

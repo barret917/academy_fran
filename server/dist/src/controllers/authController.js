@@ -32,61 +32,79 @@ const express_validator_1 = require("express-validator");
 const sendEmain_1 = require("../utils/sendEmain");
 const token_1 = require("../utils/token");
 const register = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    yield (0, express_validator_1.body)("email").isEmail().withMessage("Некорректный email").run(req);
+    // Расширенная валидация
+    yield (0, express_validator_1.body)("email").isEmail().normalizeEmail().run(req);
     yield (0, express_validator_1.body)("password")
-        .isLength({ min: 6 })
-        .withMessage("Пароль должен содержать минимум 6 символов")
+        .isLength({ min: 8 })
+        .withMessage("Пароль должен содержать минимум 8 символов")
+        .matches(/[0-9]/)
+        .withMessage("Пароль должен содержать хотя бы одну цифру")
+        .matches(/[a-zA-Z]/)
+        .withMessage("Пароль должен содержать хотя бы одну букву")
         .run(req);
+    yield (0, express_validator_1.body)("firstName").notEmpty().trim().run(req);
+    yield (0, express_validator_1.body)("lastName").notEmpty().trim().run(req);
+    yield (0, express_validator_1.body)("phone").isMobilePhone("any").run(req);
+    yield (0, express_validator_1.body)("birthDate").isISO8601().toDate().run(req);
     const errors = (0, express_validator_1.validationResult)(req);
     if (!errors.isEmpty()) {
-        return res.status(400).json({ success: false, errors: errors.array() });
+        return res.status(400).json({
+            success: false,
+            message: "Ошибка валидации",
+            errors: errors.array(),
+        });
     }
     const { firstName, lastName, birthDate, phone, email, password, role } = req.body;
     try {
-        let user = yield User_1.User.findOne({ where: { email } });
-        if (user) {
-            if (user.isConfirmed) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Пользователь уже зарегистрирован",
-                });
-            }
-            else {
-                user.confirmationCode = crypto_1.default.randomInt(100000, 999999).toString();
-                yield user.save();
-            }
-        }
-        else {
-            const existingUserByPhone = yield User_1.User.findOne({ where: { phone } });
-            if (existingUserByPhone) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Этот номер телефона уже используется",
-                });
-            }
-            // const hashedPassword = await bcrypt.hash(password, 10);
-            user = yield User_1.User.create({
-                firstName,
-                lastName,
-                birthDate,
-                phone,
-                email,
-                password: password,
-                role: role || "user",
-                confirmationCode: crypto_1.default.randomInt(100000, 999999).toString(),
-                enrolledDisciplineIds: [],
-                isConfirmed: false,
+        // Проверка существующего пользователя
+        const existingUserByEmail = yield User_1.User.findOne({ where: { email } });
+        if (existingUserByEmail === null || existingUserByEmail === void 0 ? void 0 : existingUserByEmail.isConfirmed) {
+            return res.status(400).json({
+                success: false,
+                message: "Пользователь с этим email уже зарегистрирован",
             });
         }
-        yield (0, sendEmain_1.sendEmail)(email, "Подтверждение регистрации", `Ваш код: ${user.confirmationCode}`);
-        res.status(201).json({ success: true, message: "Код отправлен на email" });
+        const existingUserByPhone = yield User_1.User.findOne({ where: { phone } });
+        if (existingUserByPhone) {
+            return res.status(400).json({
+                success: false,
+                message: "Этот номер телефона уже используется",
+            });
+        }
+        // Создание/обновление пользователя
+        const confirmationCode = crypto_1.default.randomInt(100000, 999999).toString();
+        const userData = {
+            firstName,
+            lastName,
+            birthDate,
+            phone,
+            email,
+            password,
+            role: role || "user",
+            confirmationCode,
+            isConfirmed: false,
+            enrolledDisciplineIds: [],
+        };
+        let user = existingUserByEmail;
+        if (user) {
+            yield user.update(userData);
+        }
+        else {
+            user = yield User_1.User.create(userData);
+        }
+        // Отправка email (лучше вынести в очередь)
+        yield (0, sendEmain_1.sendEmail)(email, "Подтверждение регистрации", `Для завершения регистрации введите код: ${confirmationCode}`);
+        // Не возвращаем код подтверждения в ответе
+        return res.status(201).json({
+            success: true,
+            message: "Код подтверждения отправлен на ваш email",
+        });
     }
     catch (error) {
-        console.error("🔥 Ошибка при регистрации:", error);
-        res.status(500).json({
+        console.error("Ошибка при регистрации:", error);
+        return res.status(500).json({
             success: false,
             message: "Ошибка при регистрации",
-            error: error.message,
         });
     }
 });
@@ -121,7 +139,6 @@ const confirmCode = (req, res) => __awaiter(void 0, void 0, void 0, function* ()
 exports.confirmCode = confirmCode;
 const login = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { email, password } = req.body;
-    // Валидация входных данных
     if (!email || !password) {
         return res.status(400).json({
             success: false,
@@ -129,7 +146,19 @@ const login = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
         });
     }
     try {
-        const user = yield User_1.User.findOne({ where: { email } });
+        // Явно указываем какие атрибуты выбирать
+        const user = yield User_1.User.findOne({
+            where: { email },
+            attributes: [
+                "id",
+                "email",
+                "password",
+                "firstName",
+                "lastName",
+                "role",
+                "isConfirmed",
+            ],
+        });
         if (!user) {
             console.log(`Пользователь с email ${email} не найден`);
             return res.status(401).json({
@@ -145,17 +174,6 @@ const login = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
                 success: false,
                 message: "Неверный email или пароль",
             });
-        }
-        {
-            /*
-            if (!user.isConfirmed) {
-              console.log(`Email ${email} не подтвержден`);
-              return res.status(403).json({
-                success: false,
-                message: "Email не подтвержден. Пожалуйста, подтвердите ваш email.",
-              });
-            }
-            */
         }
         const payload = {
             id: user.id,
