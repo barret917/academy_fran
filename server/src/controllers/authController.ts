@@ -128,6 +128,7 @@ export const confirmCode = async (req: Request, res: Response) => {
     res.status(500).json({ success: false, message: "Ошибка сервера" });
   }
 };
+
 export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body;
 
