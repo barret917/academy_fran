@@ -8,7 +8,7 @@
     "dev": "nodemon --exec tsx src/index.ts",
     "dev:tsnode": "ts-node-dev --respawn src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js",
+    "start": "node dist/src/index.js",
     "migrate": "sequelize-cli db:migrate"
   },
   "keywords": [],
