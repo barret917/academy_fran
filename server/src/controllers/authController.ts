@@ -36,8 +36,18 @@ export const register = async (req: Request, res: Response) => {
     req.body;
 
   try {
-    // Проверка существующего пользователя
-    const existingUserByEmail = await User.findOne({ where: { email } });
+    const existingUserByEmail = await User.findOne({
+      where: { email },
+      attributes: [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "isConfirmed",
+        "password",
+      ],
+    });
+
     if (existingUserByEmail?.isConfirmed) {
       return res.status(400).json({
         success: false,
