@@ -74,7 +74,7 @@ export const register = async (req: Request, res: Response) => {
       phone,
       email,
       password,
-      role: role || "user",
+      role: role || "user" || "teacher",
       confirmationCode,
       isConfirmed: false,
       enrolledDisciplineIds: [],
@@ -84,7 +84,20 @@ export const register = async (req: Request, res: Response) => {
     if (user) {
       await user.update(userData);
     } else {
-      user = await User.create(userData);
+      user = await User.create(userData, {
+        fields: [
+          "id",
+          "firstName",
+          "lastName",
+          "email",
+          "phone",
+          "role",
+          "isConfirmed",
+          "birthDate",
+          "confirmationCode",
+          "enrolledDisciplineIds",
+        ],
+      });
     }
 
     // Отправка email (лучше вынести в очередь)
