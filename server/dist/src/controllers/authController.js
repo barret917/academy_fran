@@ -91,7 +91,7 @@ const register = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
             phone,
             email,
             password,
-            role: role || "user",
+            role: role || "user" || "teacher",
             confirmationCode,
             isConfirmed: false,
             enrolledDisciplineIds: [],
@@ -101,7 +101,20 @@ const register = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
             yield user.update(userData);
         }
         else {
-            user = yield User_1.User.create(userData);
+            user = yield User_1.User.create(userData, {
+                fields: [
+                    "id",
+                    "firstName",
+                    "lastName",
+                    "email",
+                    "phone",
+                    "role",
+                    "isConfirmed",
+                    "birthDate",
+                    "confirmationCode",
+                    "enrolledDisciplineIds",
+                ],
+            });
         }
         // Отправка email (лучше вынести в очередь)
         yield (0, sendEmain_1.sendEmail)(email, "Подтверждение регистрации", `Для завершения регистрации введите код: ${confirmationCode}`);
