@@ -56,22 +56,33 @@ const register = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     }
     const { firstName, lastName, birthDate, phone, email, password, role } = req.body;
     try {
-        // Проверка существующего пользователя
-        const existingUserByEmail = yield User_1.User.findOne({ where: { email } });
+        const existingUserByEmail = yield User_1.User.findOne({
+            where: { email },
+            attributes: { exclude: ["teachers"] },
+        });
         if (existingUserByEmail === null || existingUserByEmail === void 0 ? void 0 : existingUserByEmail.isConfirmed) {
             return res.status(400).json({
                 success: false,
                 message: "Пользователь с этим email уже зарегистрирован",
             });
         }
-        const existingUserByPhone = yield User_1.User.findOne({ where: { phone } });
+        const existingUserByPhone = yield User_1.User.findOne({
+            where: { phone },
+            attributes: [
+                "id",
+                "firstName",
+                "lastName",
+                "email",
+                "phone",
+                "isConfirmed",
+            ],
+        });
         if (existingUserByPhone) {
             return res.status(400).json({
                 success: false,
                 message: "Этот номер телефона уже используется",
             });
         }
-        // Создание/обновление пользователя
         const confirmationCode = crypto_1.default.randomInt(100000, 999999).toString();
         const userData = {
             firstName,

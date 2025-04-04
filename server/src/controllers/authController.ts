@@ -38,7 +38,7 @@ export const register = async (req: Request, res: Response) => {
   try {
     const existingUserByEmail = await User.findOne({
       where: { email },
-      attributes: { exclude: ["teachers"] }, // Исключаем teachers
+      attributes: { exclude: ["teachers"] },
     });
 
     if (existingUserByEmail?.isConfirmed) {
@@ -66,7 +66,6 @@ export const register = async (req: Request, res: Response) => {
       });
     }
 
-    // Создание/обновление пользователя
     const confirmationCode = crypto.randomInt(100000, 999999).toString();
     const userData = {
       firstName,
