@@ -4,6 +4,10 @@ import { FONT_SIZE_TITLE, FONT_LINE_TITLE } from "@/shared/constants/fonts";
 import { COLORS } from "@/shared/constants/colors";
 import { Form, Input } from "antd";
 import {MEDIA}from "@shared/constants/media"
+import { forwardRef } from "react";
+import type { InputRef } from 'antd/es/input';
+import type { InputProps } from 'antd/es/input';
+
 
 export const TitleForm = styled.h3`
   font-weight: ${FONT_WEIGHTS.bold};
@@ -55,12 +59,24 @@ export const FormAnt = styled(Form)`
 export const FormItemAnt = styled(Form.Item)`
   width: 90%;
 `;
-export const InputAnt = styled(Input)`
-  border-radius: 60px;
-  background: #ffffff;
-  color: #595959;
-  height: 44px;
-`;
+
+
+export const InputAnt = forwardRef<InputRef, InputProps>((props, ref) => {
+  return (
+    <Input
+      {...props}
+      ref={ref}
+      style={{
+        borderRadius: '60px',
+        background: '#ffffff',
+        color: '#595959',
+        height: 44,
+        ...(props.style || {}), 
+      }}
+    />
+  );
+});
+
 export const InputPassword = styled(Input.Password)`
   border-radius: 60px;
   background: #ffffff;

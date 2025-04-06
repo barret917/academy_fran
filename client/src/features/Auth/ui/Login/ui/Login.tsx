@@ -1,4 +1,4 @@
-import { useState, forwardRef, useImperativeHandle } from "react";
+import { useState, forwardRef, useImperativeHandle,useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   TitleForm,
@@ -6,24 +6,29 @@ import {
   FormAnt,
   FormItemAnt,
   InputPassword,
-  InputAnt
+  InputAnt,
+ 
 } from "./Login.styled";
 import { useForm } from "antd/es/form/Form";
 import { message } from "antd";
 import { useUserStore } from "@/entities/User/model";
 import { useWindowSize } from "react-use";
+import type { InputRef } from 'antd/es/input';
+
+
 
 interface LoginFormValues {
   email: string;
   password: string;
 }
-export const Login = forwardRef((_, ref) => {
+export const Login = forwardRef((props, ref) => {
   const navigate = useNavigate();
   const [loginType, setLoginType] = useState<"email" | "phone">("phone");
   const [form] = useForm();
   const { setVisibleModalLogin, getUserEmail } = useUserStore();
   const [loading, setLoading] = useState(false);
   const { width } = useWindowSize();
+  const formRef = useRef<InputRef>(null);
 
   useImperativeHandle(
     ref,
@@ -73,6 +78,10 @@ export const Login = forwardRef((_, ref) => {
     }
   };
 
+  useEffect(() => {
+    formRef.current?.focus()
+  },[])
+
   return (
     <div>
       <TitleForm>{width <= 768 ? 'ВХОД' : 'ВХОД В ЛИЧНЫЙ КАБИНЕТ'}</TitleForm>
@@ -88,7 +97,7 @@ export const Login = forwardRef((_, ref) => {
               { required: true, message: 'Введите почту' },
               { type: 'email', message: 'Неверный формат email' },
             ]}>
-            <InputAnt placeholder="Почта" disabled={loading} autoComplete="email"/>
+            <InputAnt ref={formRef} placeholder="Почта" disabled={loading} autoComplete="email"/>
           </FormItemAnt>
           <FormItemAnt
             name="password"
