@@ -21,13 +21,17 @@ const getUploadUrl = (req, res) => __awaiter(void 0, void 0, void 0, function* (
         // 2. Генерация уникального имени файла
         const fileName = `uploads/${Date.now()}-${req.query.name.replace(/\s+/g, "-")}`;
         const bucketName = "static";
-        // 3. Генерация presigned URL с дополнительными параметрами
-        const presignedUrl = yield minio_config_1.minioClient.presignedPutObject(bucketName, fileName, 60 * 15);
-        // 4. Форматирование URL
+        // 3. Генерация presigned URL
+        const presignedUrl = yield new Promise((resolve, reject) => {
+            minio_config_1.minioClient.presignedPutObject(bucketName, fileName, 60 * 15);
+        });
+        // 4. Добавляем Content-Type к URL
+        const presignedUrlWithType = `${presignedUrl}&Content-Type=${encodeURIComponent(req.query.contentType || "application/octet-stream")}`;
+        // 5. Форматирование публичного URL
         const publicUrl = `https://frantsuz.ru/s3/static/${fileName}`;
-        console.log("Успешно сгенерирован URL:", presignedUrl);
-        res.json({
-            presignedUrl: presignedUrl,
+        console.log("Успешно сгенерирован URL:", presignedUrlWithType);
+        return res.json({
+            presignedUrl: presignedUrlWithType,
             publicUrl: publicUrl,
             bucket: bucketName,
             fileName: fileName,
@@ -35,7 +39,9 @@ const getUploadUrl = (req, res) => __awaiter(void 0, void 0, void 0, function* (
     }
     catch (error) {
         console.error("Ошибка генерации URL:", error);
-        res.status(500).json(Object.assign({ error: "Ошибка генерации ссылки" }, (process.env.NODE_ENV === "development" && { details: error.message })));
+        return res.status(500).json(Object.assign({ error: "Ошибка генерации ссылки" }, (process.env.NODE_ENV === "development" && {
+            details: error instanceof Error ? error.message : "Unknown error",
+        })));
     }
 });
 exports.getUploadUrl = getUploadUrl;
