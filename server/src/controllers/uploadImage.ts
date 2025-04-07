@@ -1,5 +1,5 @@
-import { minioClient } from "../../minio.config";
 import { Request, Response } from "express";
+import { minioClient } from "../../minio.config";
 
 interface IRequestQuery {
   name?: string;
@@ -9,7 +9,7 @@ interface IRequestQuery {
 export const getUploadUrl = async (
   req: Request<{}, {}, {}, IRequestQuery>,
   res: Response
-): Promise<Response> => {
+) => {
   try {
     console.log("Получен запрос на генерацию URL для файла:", req.query.name);
 
@@ -25,15 +25,18 @@ export const getUploadUrl = async (
     )}`;
     const bucketName = "static";
 
-    // 3. Генерация presigned URL
-    const presignedUrl = await new Promise<string>((resolve, reject) => {
-      minioClient.presignedPutObject(bucketName, fileName, 60 * 15);
-    });
+    // 3. Генерация presigned URL (правильный способ)
+    const presignedUrl = await minioClient.presignedPutObject(
+      bucketName,
+      fileName,
+      60 * 15 // 15 минут
+    );
 
     // 4. Добавляем Content-Type к URL
-    const presignedUrlWithType = `${presignedUrl}&Content-Type=${encodeURIComponent(
-      req.query.contentType || "application/octet-stream"
-    )}`;
+    const contentType = req.query.contentType || "application/octet-stream";
+    const presignedUrlWithType = `${presignedUrl}${
+      presignedUrl.includes("?") ? "&" : "?"
+    }Content-Type=${encodeURIComponent(contentType)}`;
 
     // 5. Форматирование публичного URL
     const publicUrl = `https://frantsuz.ru/s3/static/${fileName}`;
@@ -45,9 +48,15 @@ export const getUploadUrl = async (
       publicUrl: publicUrl,
       bucket: bucketName,
       fileName: fileName,
+      contentType: contentType,
     });
   } catch (error) {
-    console.error("Ошибка генерации URL:", error);
+    console.error("Полная ошибка генерации URL:", {
+      error: error instanceof Error ? error.message : "Unknown error",
+      stack: error instanceof Error ? error.stack : undefined,
+      timestamp: new Date().toISOString(),
+    });
+
     return res.status(500).json({
       error: "Ошибка генерации ссылки",
       ...(process.env.NODE_ENV === "development" && {
