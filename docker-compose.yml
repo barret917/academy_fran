@@ -19,7 +19,7 @@ services:
       - SMTP_PASS=apFmSsACyTnx4scmf6J1
       - PAYKEEPER_URL=https://your-paykeeper-server.ru
       - PAYKEEPER_SECRET=124214sd1sd2312ga5sadfa
-      - MINIO_ENDPOINT=https://s3.frantsuz.ru
+      - MINIO_ENDPOINT=http://89.108.70.233:9001
       - MINIO_ACCESS_KEY=minioadmin
       - MINIO_SECRET_KEY=minioadmin
     volumes:
