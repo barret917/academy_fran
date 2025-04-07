@@ -10,7 +10,7 @@ const useSSL = url.protocol === "https:";
 
 export const minioClient = new Client({
   endPoint: host,
-  port: 9001,
+  port: 9000,
   useSSL: useSSL,
   accessKey: "minioadmin",
   secretKey: "minioadmin",
