@@ -12,6 +12,6 @@ export const minioClient = new Client({
   endPoint: host,
   port: 443, // Порт HTTPS
   useSSL: true,
-  accessKey: "minioadmin",
-  secretKey: "minioadmin",
+  accessKey: "zJgpZJYK15GZO5WvRwJh",
+  secretKey: "gWj6W4KQjDW1fkEAeMOxfiEtzvoLDfmFlqUuXKet",
 });
