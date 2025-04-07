@@ -14,6 +14,7 @@ export const getAllTeachers = async (req: Request, res: Response) => {
       include: [
         { association: "discipline" },
         { association: "enrollments" },
+
         { association: "notifications" },
       ],
     });
