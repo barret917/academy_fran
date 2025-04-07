@@ -39,7 +39,7 @@ services:
       DB_USERNAME: "ruslanmakiev"
       DB_NAME: "frantsuz_academy"
       DB_PASSWORD: "fo1jywvXPPGJhYpQebHpfk3ahMiTE7uY"
-      MINIO_ENDPOINT: "https://s3.frantsuz.ru"
+      MINIO_ENDPOINT: "http://89.108.70.233:9001"
       MINIO_ACCESS_KEY: "minioadmin"
       MINIO_SECRET_KEY: "minioadmin"
     depends_on:
@@ -91,7 +91,7 @@ services:
     volumes:
       - minio_data:/data
     ports:
-      - "9000:9000"  # Важно: используйте ports вместо expose
+      - "9000:9000"  
       - "9001:9001"
     networks:
       - backend_network
