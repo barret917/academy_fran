@@ -15,12 +15,16 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const uploadImage_1 = require("../controllers/uploadImage");
 const router = express_1.default.Router();
-router.get("/upload", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.post("/upload", uploadImage_1.upload.single("file"), (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        yield (0, uploadImage_1.getUploadUrl)(req, res);
+        yield (0, uploadImage_1.uploadFile)(req, res);
     }
     catch (error) {
-        res.status(500).json({ message: "Internal server error" });
+        console.log("Upload route error:", error);
+        res.status(500).json({
+            message: "File upload failed",
+            error: error.message,
+        });
     }
 }));
 exports.default = router;

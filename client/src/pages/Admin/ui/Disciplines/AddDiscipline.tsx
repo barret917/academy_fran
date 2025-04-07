@@ -52,15 +52,36 @@ const AddDiscipline: React.FC<AddDisciplineTypes> = ({
       setLoading(true);
       const values = await form.validateFields();
 
+      // Валидация файлов перед загрузкой
+      const validateFile = (file: File) => {
+        const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+        const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+        if (file.size > MAX_SIZE) {
+          throw new Error(
+            `Файл ${file.name} слишком большой (макс. ${
+              MAX_SIZE / 1024 / 1024
+            }MB)`
+          );
+        }
+
+        if (!ALLOWED_TYPES.includes(file.type)) {
+          throw new Error(`Неподдерживаемый формат файла: ${file.name}`);
+        }
+      };
+
       // Загрузка главного изображения
       let mainImageUrl = "";
       if (mainImageList[0]?.originFileObj) {
         try {
-          mainImageUrl = await uploadToMinio(
-            mainImageList[0].originFileObj as File
+          const file = mainImageList[0].originFileObj as File;
+          validateFile(file);
+          mainImageUrl = await uploadToMinio(file);
+          message.success("Главное изображение загружено");
+        } catch (error: any) {
+          message.error(
+            `Ошибка загрузки главного изображения: ${error.message}`
           );
-        } catch (error) {
-          message.error("Ошибка загрузки главного изображения");
           throw error;
         }
       }
@@ -72,10 +93,18 @@ const AddDiscipline: React.FC<AddDisciplineTypes> = ({
           uploadedUrls = await Promise.all(
             fileList.map(async (file) => {
               if (!file.originFileObj) return "";
-              return await uploadToMinio(file.originFileObj);
+              try {
+                validateFile(file.originFileObj);
+                const url = await uploadToMinio(file.originFileObj);
+                return url;
+              } catch (error) {
+                console.error(`Ошибка загрузки файла ${file.name}:`, error);
+                return "";
+              }
             })
           );
           uploadedUrls = uploadedUrls.filter((url) => url !== "");
+          message.success(`Загружено ${uploadedUrls.length} изображений`);
         } catch (error) {
           message.error("Ошибка загрузки дополнительных изображений");
           throw error;
@@ -95,9 +124,11 @@ const AddDiscipline: React.FC<AddDisciplineTypes> = ({
       setFileList([]);
       setMainImageList([]);
       onCancel();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Ошибка при сохранении:", error);
-      message.error("Произошла ошибка при сохранении");
+      if (error.message && !error.message.includes("Ошибка загрузки")) {
+        message.error(error.message);
+      }
     } finally {
       setLoading(false);
     }
@@ -108,6 +139,16 @@ const AddDiscipline: React.FC<AddDisciplineTypes> = ({
     setFileList([]);
     setMainImageList([]);
     onCancel();
+  };
+
+  // Функция для проверки файлов перед добавлением в список
+  const beforeUpload = (file: File) => {
+    const isImage = file.type.startsWith("image/");
+    if (!isImage) {
+      message.error("Можно загружать только изображения!");
+      return Upload.LIST_IGNORE;
+    }
+    return false;
   };
 
   return (
@@ -133,12 +174,12 @@ const AddDiscipline: React.FC<AddDisciplineTypes> = ({
           {/* Главное изображение */}
           <Form.Item
             label="Главное изображение"
-            extra="Рекомендуемый размер: 800x600px"
+            extra="Рекомендуемый размер: 800x600px. Макс. размер: 10MB"
           >
             <Upload
               listType="picture-card"
               fileList={mainImageList}
-              beforeUpload={() => false}
+              beforeUpload={beforeUpload}
               onPreview={handlePreview}
               onChange={({ fileList }) => setMainImageList(fileList.slice(-1))}
               onRemove={() => setMainImageList([])}
@@ -154,7 +195,7 @@ const AddDiscipline: React.FC<AddDisciplineTypes> = ({
             </Upload>
           </Form.Item>
 
-          {/* Основные поля */}
+          {/* Основные поля формы */}
           <Form.Item
             name="name"
             label="Название дисциплины"
@@ -244,11 +285,11 @@ const AddDiscipline: React.FC<AddDisciplineTypes> = ({
           {/* Дополнительные изображения */}
           <Form.Item
             label="Дополнительные изображения"
-            extra="Можно загрузить несколько изображений"
+            extra="Можно загрузить несколько изображений. Макс. размер каждого: 10MB"
           >
             <Upload
               fileList={fileList}
-              beforeUpload={() => false}
+              beforeUpload={beforeUpload}
               onChange={({ fileList }) => setFileList(fileList)}
               multiple
               listType="picture"
@@ -264,12 +305,13 @@ const AddDiscipline: React.FC<AddDisciplineTypes> = ({
             htmlType="submit"
             style={styles.submitButton}
             loading={loading}
+            disabled={loading}
           >
             Добавить дисциплину
           </Button>
         </Form>
 
-        {/* Превью изображения */}
+        {/* Модальное окно превью */}
         <Modal
           open={previewVisible}
           footer={null}

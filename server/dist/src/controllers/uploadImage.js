@@ -8,45 +8,44 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getUploadUrl = void 0;
+exports.uploadFile = exports.upload = void 0;
 const minio_config_1 = require("../../minio.config");
-const getUploadUrl = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+const multer_1 = __importDefault(require("multer"));
+const uuid_1 = require("uuid");
+// Настройка Multer для обработки файлов
+const storage = multer_1.default.memoryStorage();
+exports.upload = (0, multer_1.default)({ storage });
+const uploadFile = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        console.log("Получен запрос на генерацию URL для файла:", req.query.name);
-        // 1. Валидация параметров
-        if (!req.query.name) {
-            return res.status(400).json({ error: "Не указано имя файла" });
+        if (!req.file) {
+            return res.status(400).json({ error: "Файл не был загружен" });
         }
-        // 2. Генерация уникального имени файла
-        const fileName = `uploads/${Date.now()}-${req.query.name.replace(/\s+/g, "-")}`;
+        const file = req.file;
+        const fileName = `uploads/${(0, uuid_1.v4)()}-${file.originalname}`;
         const bucketName = "static";
-        // 3. Генерация presigned URL (правильный способ)
-        const presignedUrl = yield minio_config_1.minioClient.presignedPutObject(bucketName, fileName, 60 * 15 // 15 минут
-        );
-        // 4. Добавляем Content-Type к URL
-        const contentType = req.query.contentType || "application/octet-stream";
-        const presignedUrlWithType = `${presignedUrl}${presignedUrl.includes("?") ? "&" : "?"}Content-Type=${encodeURIComponent(contentType)}`;
-        // 5. Форматирование публичного URL
+        // Загрузка файла напрямую в MinIO
+        yield minio_config_1.minioClient.putObject(bucketName, fileName, file.buffer, file.size, {
+            "Content-Type": file.mimetype,
+            "x-amz-acl": "public-read",
+        });
         const publicUrl = `https://frantsuz.ru/s3/static/${fileName}`;
-        console.log("Успешно сгенерирован URL:", presignedUrlWithType);
         return res.json({
-            presignedUrl: presignedUrlWithType,
-            publicUrl: publicUrl,
-            bucket: bucketName,
+            success: true,
+            url: publicUrl,
             fileName: fileName,
-            contentType: contentType,
+            size: file.size,
+            contentType: file.mimetype,
         });
     }
     catch (error) {
-        console.error("Полная ошибка генерации URL:", {
-            error: error instanceof Error ? error.message : "Unknown error",
-            stack: error instanceof Error ? error.stack : undefined,
-            timestamp: new Date().toISOString(),
-        });
-        return res.status(500).json(Object.assign({ error: "Ошибка генерации ссылки" }, (process.env.NODE_ENV === "development" && {
+        console.error("Ошибка загрузки файла:", error);
+        return res.status(500).json(Object.assign({ error: "Ошибка при загрузке файла" }, (process.env.NODE_ENV === "development" && {
             details: error instanceof Error ? error.message : "Unknown error",
         })));
     }
 });
-exports.getUploadUrl = getUploadUrl;
+exports.uploadFile = uploadFile;
