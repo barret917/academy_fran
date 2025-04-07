@@ -21,12 +21,12 @@ const getUploadUrl = (req, res) => __awaiter(void 0, void 0, void 0, function* (
         // 2. Генерация уникального имени файла
         const fileName = `uploads/${Date.now()}-${req.query.name.replace(/\s+/g, "-")}`;
         const bucketName = "static";
-        // 3. Генерация presigned URL
-        const presignedUrl = yield new Promise((resolve, reject) => {
-            minio_config_1.minioClient.presignedPutObject(bucketName, fileName, 60 * 15);
-        });
+        // 3. Генерация presigned URL (правильный способ)
+        const presignedUrl = yield minio_config_1.minioClient.presignedPutObject(bucketName, fileName, 60 * 15 // 15 минут
+        );
         // 4. Добавляем Content-Type к URL
-        const presignedUrlWithType = `${presignedUrl}&Content-Type=${encodeURIComponent(req.query.contentType || "application/octet-stream")}`;
+        const contentType = req.query.contentType || "application/octet-stream";
+        const presignedUrlWithType = `${presignedUrl}${presignedUrl.includes("?") ? "&" : "?"}Content-Type=${encodeURIComponent(contentType)}`;
         // 5. Форматирование публичного URL
         const publicUrl = `https://frantsuz.ru/s3/static/${fileName}`;
         console.log("Успешно сгенерирован URL:", presignedUrlWithType);
@@ -35,10 +35,15 @@ const getUploadUrl = (req, res) => __awaiter(void 0, void 0, void 0, function* (
             publicUrl: publicUrl,
             bucket: bucketName,
             fileName: fileName,
+            contentType: contentType,
         });
     }
     catch (error) {
-        console.error("Ошибка генерации URL:", error);
+        console.error("Полная ошибка генерации URL:", {
+            error: error instanceof Error ? error.message : "Unknown error",
+            stack: error instanceof Error ? error.stack : undefined,
+            timestamp: new Date().toISOString(),
+        });
         return res.status(500).json(Object.assign({ error: "Ошибка генерации ссылки" }, (process.env.NODE_ENV === "development" && {
             details: error instanceof Error ? error.message : "Unknown error",
         })));

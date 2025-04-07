@@ -1,22 +1,32 @@
 import axios from "axios";
+
 const BACKEND_LINK = import.meta.env.VITE_API_URL;
 
-export const uploadToMinio = async (file: File): Promise<string> => {
+interface PresignedResponse {
+  url: string;
+  publicUrl?: string;
+}
+export const uploadToMinio = async (file: File) => {
   try {
-    const { data } = await axios.get(
-      `${BACKEND_LINK}/api/upload?name=${encodeURIComponent(file.name)}`
-    );
-    const presignedUrl = data.url;
-
-    await axios.put(presignedUrl, file, {
-      headers: {
-        "Content-Type": file.type || "application/octet-stream",
+    const response = await axios.get(`${BACKEND_LINK}/api/upload`, {
+      params: {
+        name: file.name,
+        contentType: file.type,
       },
     });
 
-    return presignedUrl.split("?")[0];
-  } catch (err) {
-    console.error("Ошибка загрузки в MinIO:", err);
-    throw err;
+    const { uploadUrl } = response.data;
+
+    await axios.put(uploadUrl, file, {
+      headers: {
+        "Content-Type": file.type,
+        "Content-Length": file.size.toString(),
+      },
+    });
+
+    return response.data.publicUrl;
+  } catch (error) {
+    console.error("Upload failed:", error);
+    throw error;
   }
 };
