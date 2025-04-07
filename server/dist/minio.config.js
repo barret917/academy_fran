@@ -7,14 +7,14 @@ exports.minioClient = void 0;
 const minio_1 = require("minio");
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
-const endPoint = process.env.MINIO_ENDPOINT || "http://89.108.70.233:9000";
+const endPoint = process.env.MINIO_ENDPOINT || "https://frantsuz.ru/s3";
 const url = new URL(endPoint);
-const host = url.hostname;
-const useSSL = url.protocol === "https:";
+const host = url.hostname; // Будет "frantsuz.ru"
+const useSSL = true; // Принудительно HTTPS
 exports.minioClient = new minio_1.Client({
     endPoint: host,
-    port: 9000,
-    useSSL: useSSL,
+    port: 443, // Порт HTTPS
+    useSSL: true,
     accessKey: "minioadmin",
     secretKey: "minioadmin",
 });
