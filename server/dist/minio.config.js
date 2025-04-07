@@ -7,7 +7,7 @@ exports.minioClient = void 0;
 const minio_1 = require("minio");
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
-const endPoint = process.env.MINIO_ENDPOINT || "http://localhost:9000";
+const endPoint = process.env.MINIO_ENDPOINT || "http://89.108.70.233:9000";
 const url = new URL(endPoint);
 const host = url.hostname;
 const useSSL = url.protocol === "https:";

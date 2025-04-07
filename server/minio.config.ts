@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const endPoint = process.env.MINIO_ENDPOINT || "http://89.108.70.233:9001";
+const endPoint = process.env.MINIO_ENDPOINT || "http://89.108.70.233:9000";
 const url = new URL(endPoint);
 const host = url.hostname;
 const useSSL = url.protocol === "https:";
