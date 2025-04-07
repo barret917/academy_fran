@@ -15,6 +15,6 @@ exports.minioClient = new minio_1.Client({
     endPoint: host,
     port: 443, // Порт HTTPS
     useSSL: true,
-    accessKey: "minioadmin",
-    secretKey: "minioadmin",
+    accessKey: "zJgpZJYK15GZO5WvRwJh",
+    secretKey: "gWj6W4KQjDW1fkEAeMOxfiEtzvoLDfmFlqUuXKet",
 });
