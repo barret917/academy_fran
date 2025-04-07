@@ -19,7 +19,7 @@ services:
       - SMTP_PASS=apFmSsACyTnx4scmf6J1
       - PAYKEEPER_URL=https://your-paykeeper-server.ru
       - PAYKEEPER_SECRET=124214sd1sd2312ga5sadfa
-      - MINIO_ENDPOINT=http://89.108.70.233:9001
+      - MINIO_ENDPOINT=http://89.108.70.233:9000
       - MINIO_ACCESS_KEY=minioadmin
       - MINIO_SECRET_KEY=minioadmin
     volumes:
@@ -39,7 +39,7 @@ services:
       DB_USERNAME: "ruslanmakiev"
       DB_NAME: "frantsuz_academy"
       DB_PASSWORD: "fo1jywvXPPGJhYpQebHpfk3ahMiTE7uY"
-      MINIO_ENDPOINT: "http://89.108.70.233:9001"
+      MINIO_ENDPOINT: "http://89.108.70.233:9000"
       MINIO_ACCESS_KEY: "minioadmin"
       MINIO_SECRET_KEY: "minioadmin"
     depends_on:
