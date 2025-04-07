@@ -17,7 +17,7 @@ import {
 } from "./ProfileInfo.styled";
 import Icons from "@assets/icons/profileicons.svg";
 import { useUserStore } from "@/entities/User/model";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import ProfileExitComponents from "@/shared/ui/ProfileExit/ProfileExit";
 import { Form, message } from "antd";
 
@@ -26,7 +26,7 @@ const ProfileInfo = () => {
   const updateUser = useUserStore((state) => state.updateUser);
   const token = useUserStore((state) => state.accessToken);
   const [form] = Form.useForm();
-  const { infoId } = useParams();
+  const { userId } = useParams();
 
   const handleSubmitData = async (values: any) => {
     console.log(values);
@@ -46,6 +46,9 @@ const ProfileInfo = () => {
           <ProfileName>{`${user.lastName} ${user.firstName}`}</ProfileName>
           <ProfileMail>{user.email}</ProfileMail>
           <ProfileExitComponents />
+          <p style={{ marginBottom: "15px" }}>
+            <Link to={`/teacher/${user.id}`}>назад</Link>
+          </p>
         </ProfileInfoProfileTextContaienr>
       </ProfileInfoProfileContainer>
 

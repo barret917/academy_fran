@@ -18,6 +18,7 @@ const AdmissionDisciplin = lazy(
 const AdminPanel = lazy(() => import("@/pages/Admin/Admin"));
 import Profile from "@/pages/Profile/Profile";
 import ProfileInfo from "@/pages/Profile";
+import TeacherJournalPage from "@/pages/AdminTeacher/TeacherJournalPage/TeacherJournalPage";
 const ProfileCertificate = lazy(
   () => import("@/pages/Profile/ProfileCertificate")
 );
@@ -150,6 +151,17 @@ function App() {
                     <PrivateRoute>
                       <Suspense fallback={<div>Загрузка...</div>}>
                         <TeacherRequestsPage />
+                      </Suspense>
+                    </PrivateRoute>
+                  }
+                />
+
+                <Route
+                  path="/teacher/:userId/journal"
+                  element={
+                    <PrivateRoute>
+                      <Suspense fallback={<div>Загрузка...</div>}>
+                        <TeacherJournalPage />
                       </Suspense>
                     </PrivateRoute>
                   }

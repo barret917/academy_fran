@@ -22,6 +22,7 @@ import {
   getAllEnrollMents,
   changeEnrollMent,
 } from "@/shared/api/endpoints";
+import { Link, useParams } from "react-router-dom";
 
 const { Title, Text } = Typography;
 
@@ -56,6 +57,7 @@ const TeacherRequestsPage = () => {
   const [currentTeacher, setCurrentTeacher] = useState<any>(null);
   const { user } = useUserStore();
   const [idTeacher, setIdTeacher] = useState();
+  const { userId } = useParams();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -245,6 +247,9 @@ const TeacherRequestsPage = () => {
   return (
     <StyledContainer>
       <Title level={2}>Заявки на уроки</Title>
+      <p style={{ marginBottom: "15px", marginTop: "-20px" }}>
+        <Link to={`/teacher/${userId}`}>назад</Link>
+      </p>
 
       <div style={{ marginBottom: "24px" }}>
         <Title level={4} style={{ marginBottom: "16px" }}>

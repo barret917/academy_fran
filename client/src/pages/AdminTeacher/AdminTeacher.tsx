@@ -25,6 +25,9 @@ const AdminTeacher = () => {
         <ProfileBlockMenu>
           <Link to={`/teacher/${userId}/applications`}>Заявки</Link>
         </ProfileBlockMenu>
+        <ProfileBlockMenu>
+          <Link to={`/teacher/${userId}/journal`}>Журнал</Link>
+        </ProfileBlockMenu>
       </ProfileMenuContainer>
     </ProfileContainer>
   );
