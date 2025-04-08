@@ -29,12 +29,9 @@ export const getProfile = async (req: Request, res: Response) => {
 
 export const updateProfile = async (req: Request, res: Response) => {
   try {
-    if (!req.user) {
-      res.status(401).json({ success: false, message: "Не авторизован" });
-      return;
-    }
+ 
 
-    const user = await User.findByPk(req.user.id);
+    const user = await User.findByPk(req.user?.id);
     if (!user) {
       res
         .status(404)

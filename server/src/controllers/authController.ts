@@ -151,6 +151,8 @@ export const login = async (req: Request, res: Response) => {
         "lastName",
         "role",
         "isConfirmed",
+        "phone",
+        "birthDate"
       ],
     });
 
@@ -197,6 +199,8 @@ export const login = async (req: Request, res: Response) => {
         email: user.email,
         role: user.role,
         isConfirmed: user.isConfirmed,
+        phone: user.phone,
+        birthDate:user.birthDate,
       },
     });
   } catch (error: any) {

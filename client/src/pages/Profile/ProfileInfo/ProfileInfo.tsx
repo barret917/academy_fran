@@ -21,6 +21,7 @@ import { Link, useParams } from "react-router-dom";
 import ProfileExitComponents from "@/shared/ui/ProfileExit/ProfileExit";
 import { Form, message } from "antd";
 import RebasePasswordComponents from "./ui/RebasePasswordComponents";
+import { useEffect } from "react";
 
 const ProfileInfo = () => {
   const user = useUserStore((state) => state.user);
@@ -34,9 +35,22 @@ const ProfileInfo = () => {
     const res = await updateUser(values, token);
     if (res) {
       message.success("Данные пользвователя успешно обновлены");
-      form.resetFields();
+      
     }
   };
+  console.log(user)
+
+  useEffect(() => {
+    form.setFieldsValue({
+      firstName: user.firstName,
+      lastName: user.lastName,
+      birthDate: user.birthDate
+        ? new Date(user.birthDate).toISOString().split('T')[0]
+        : undefined,
+      phone: user.phone,
+    });
+  }, [user]);
+
 
   return (
     <ProfileInfoContainer>
@@ -70,13 +84,14 @@ const ProfileInfo = () => {
               placeholder="Фамилия"
               type="text"
               autoComplete="family-name"
+              
             />
           </Form.Item>
           <Form.Item name="birthDate">
             <Input
               placeholder="Дата рождения"
-              type="date"
               autoComplete="bday"
+              
             />
           </Form.Item>
           <Form.Item name="phone">
