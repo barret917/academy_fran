@@ -11,6 +11,7 @@
     "start": "node dist/src/index.js",
     "migrate": "sequelize-cli db:migrate"
   },
+  "type": "module",
   "keywords": [],
   "author": "",
   "license": "ISC",
