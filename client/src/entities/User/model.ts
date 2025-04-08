@@ -6,6 +6,7 @@ import {
   updateUserData,
 } from "@/shared/api/endpoints";
 import axiosApi from "@/shared/api/axiosInstance/axiosInstance";
+import { AxiosError } from "axios";
 
 interface User {
   id: number | null;
@@ -84,7 +85,7 @@ export const useUserStore = create<UserState>()(
               email: user.email,
               role: user.role,
             },
-            accessToken,
+            accessToken:accessToken,
             userEmail: user.email,
           });
 
@@ -107,6 +108,12 @@ export const useUserStore = create<UserState>()(
             accessToken: null,
             userEmail: null,
           });
+          const axiosError = error as AxiosError;
+
+          if (axiosError.response) {
+            return axiosError.response.data;
+          }
+
           throw error;
         }
       },

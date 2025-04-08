@@ -20,6 +20,7 @@ import { useUserStore } from "@/entities/User/model";
 import { Link, useParams } from "react-router-dom";
 import ProfileExitComponents from "@/shared/ui/ProfileExit/ProfileExit";
 import { Form, message } from "antd";
+import RebasePasswordComponents from "./ui/RebasePasswordComponents";
 
 const ProfileInfo = () => {
   const user = useUserStore((state) => state.user);
@@ -87,39 +88,7 @@ const ProfileInfo = () => {
         </Button>
       </AboutUsContainer>
 
-      <RebasePassword>
-        <TitlePassword>Изменение пароля</TitlePassword>
-        <InputContainer>
-          <Form.Item
-            name="email"
-            initialValue={user.email}
-            style={{ display: "none" }}
-          >
-            <Input type="email" autoComplete="username" />
-          </Form.Item>
-          <Form.Item>
-            <Input
-              placeholder="Старый пароль"
-              type="password"
-              autoComplete="current-password"
-            />
-          </Form.Item>
-          <Form.Item>
-            <Input
-              placeholder="Новый пароль"
-              type="password"
-              autoComplete="new-password"
-            />
-          </Form.Item>
-          <Form.Item>
-            <Input
-              placeholder="Повторите новый пароль"
-              type="password"
-              autoComplete="new-password"
-            />
-          </Form.Item>
-        </InputContainer>
-      </RebasePassword>
+     <RebasePasswordComponents/>
     </ProfileInfoContainer>
   );
 };

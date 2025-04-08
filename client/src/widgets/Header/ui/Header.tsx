@@ -22,14 +22,17 @@ import {
   IconUser,
 } from "./Header.style";
 import PersonPlus from "@assets/icons/personPlus.svg";
-import { useState } from "react";
+import {  useState } from "react";
+
 
 export const Header: React.FC = () => {
   const { visibleModalLogin, setVisibleModalLogin } = useUserStore();
   const { width } = useWindowSize();
-  const token = useUserStore((state) => state.accessToken);
+  const accessToken = useUserStore((state) => state.accessToken);
   const user = useUserStore((state: any) => state.user);
-  const [visibleModalBid,setVisibleModalBid]=useState(false)
+  const [visibleModalBid, setVisibleModalBid] = useState(false)
+ 
+
   const handleCloseForm = () => {
     setVisibleModalBid(false);
   };
@@ -62,7 +65,7 @@ export const Header: React.FC = () => {
                 </ButtonConnect>
               )}
 
-              {token != null ? (
+              {accessToken != null ? (
                 <>
                   {user.role === "admin" && (
                     <Link to={`/profile/admin`}>

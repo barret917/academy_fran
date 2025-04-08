@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   LoginContainer,
   ButtonAnt,
@@ -15,9 +15,11 @@ import { NewPasswordRecovery } from './NewPasswordRecovery';
 import { OTPInput } from './CodInput';
 import { useUserStore } from '@/entities/User/model';
 
+
 export const Authentication = () => {
   const formRef = useRef<{ submitForm: () => void } | null>(null);
-  const userEmail=useUserStore((state)=>state.userEmail)
+  const userEmail = useUserStore((state) => state.userEmail);
+  const setVisibleModalLogin=useUserStore((state)=>state.setVisibleModalLogin)
   const [visibleForm, setVisibleForm] = useState<
     | 'Вход'
     | 'Регистрация'
@@ -35,7 +37,7 @@ export const Authentication = () => {
   >('Войти');
 
   const [error, setError] = useState(false);
-  
+  console.log(error)
 
   
   const handleSubmit = () => {
@@ -64,9 +66,17 @@ export const Authentication = () => {
     setButtonState('Отправить код');
   };
 
+  useEffect(() => {
+    const token = localStorage.getItem("reset-token");
+    
+    if (token) {
+      setVisibleForm("Новый пароль");
+      setButtonState("Изменить пароль");
+    }
+},[])
   return (
     <LoginContainer>
-      {visibleForm === 'Вход' && <Login ref={formRef} />}
+      {visibleForm === 'Вход' && <Login errorSet={setError} ref={formRef} />}
 
       {visibleForm === 'Регистрация' && (
         <SignUp onSuccessSignUp={handleSuccessSignUp} ref={formRef} />

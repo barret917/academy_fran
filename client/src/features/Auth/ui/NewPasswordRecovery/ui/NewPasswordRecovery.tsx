@@ -1,7 +1,8 @@
 import { forwardRef, useImperativeHandle } from 'react';
-import { Form } from 'antd';
-
+import { Form, message } from 'antd';
+import { useUserStore } from '@/entities/User/model';
 import { FormItem, TitleForm, Wrapper,InputPassword } from './NewPasswordRecovery.styled';
+import { resetPassword } from '@/shared/api/endpoints';
 
 interface FormValues {
   password: string;
@@ -10,7 +11,7 @@ interface FormValues {
 
 export const NewPasswordRecovery = forwardRef((_, ref) => {
   const [form] = Form.useForm<FormValues>();
-
+  const setVisibleModalLogin=useUserStore((state)=>state.setVisibleModalLogin)
 
   useImperativeHandle(ref, () => ({
     submitForm: () => {
@@ -19,7 +20,17 @@ export const NewPasswordRecovery = forwardRef((_, ref) => {
   }));
 
   const handleNewPassword = async (values: FormValues) => {
-    console.log('Новый пароль отправлен:', values);
+    const token = localStorage.getItem("reset-token");
+    const {password}=values
+    if (token) {
+      const response = await resetPassword({ token,password });
+      if (response.success) {
+        setVisibleModalLogin(false);
+        localStorage.removeItem("reset-token");
+        message.success("Пароль успешно обновлен");
+      }
+    }
+    
    
   };
 

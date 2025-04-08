@@ -1,11 +1,20 @@
 import { forwardRef, useImperativeHandle } from 'react';
-import { Form } from 'antd';
-import { FormAnt, Wrapper, FormItem, TitleForm ,InputAnt} from './Recovery.styled';
-
+import { Form, message } from 'antd';
+import {
+  FormAnt,
+  Wrapper,
+  FormItem,
+  TitleForm,
+  InputAnt,
+} from './Recovery.styled';
+import { forgotPassword } from '@/shared/api/endpoints';
+import { useUserStore } from '@/entities/User/model';
 
 export const Recovery = forwardRef((_, ref) => {
   const [form] = Form.useForm(); // Убрали generic <{ email: string }> для совместимости
-
+  const setVisibleModalLogin = useUserStore(
+    (state) => state.setVisibleModalLogin,
+  );
   // Прокидываем управление формой через ref
   useImperativeHandle(ref, () => ({
     submitForm: () => {
@@ -14,7 +23,13 @@ export const Recovery = forwardRef((_, ref) => {
   }));
 
   const handleRecovery = async (values: any) => {
-    console.log('Отправка запроса на восстановление пароля:', values);
+    const response = await forgotPassword(values);
+    if (response.success) {
+      setVisibleModalLogin(false);
+      message.success(
+        'Ссылка для восстановления пароля отправлена вам на почту',
+      );
+    }
   };
 
   return (
@@ -24,7 +39,11 @@ export const Recovery = forwardRef((_, ref) => {
         <FormItem
           name="email"
           rules={[{ required: true, message: 'Введите почту' }]}>
-          <InputAnt placeholder="Введите почту" autoComplete='email' type='email'/>
+          <InputAnt
+            placeholder="Введите почту"
+            autoComplete="email"
+            type="email"
+          />
         </FormItem>
       </FormAnt>
     </Wrapper>

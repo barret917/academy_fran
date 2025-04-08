@@ -96,38 +96,38 @@ export const register = async (req: Request, res: Response) => {
   }
 };
 
-export const confirmCode = async (req: Request, res: Response) => {
-  await body("email").isEmail().withMessage("Некорректный email").run(req);
-  await body("code")
-    .isNumeric()
-    .isLength({ min: 6, max: 6 })
-    .withMessage("Некорректный код")
-    .run(req);
+  export const confirmCode = async (req: Request, res: Response) => {
+    await body("email").isEmail().withMessage("Некорректный email").run(req);
+    await body("code")
+      .isNumeric()
+      .isLength({ min: 6, max: 6 })
+      .withMessage("Некорректный код")
+      .run(req);
 
-  const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    return res.status(400).json({ success: false, errors: errors.array() });
-  }
-
-  const { email, code } = req.body;
-
-  try {
-    const user = await User.findOne({ where: { email } });
-
-    if (!user || user.confirmationCode !== code) {
-      return res.status(400).json({ success: false, message: "Неверный код" });
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ success: false, errors: errors.array() });
     }
 
-    user.isConfirmed = true;
-    user.confirmationCode = null;
-    await user.save();
+    const { email, code } = req.body;
 
-    res.json({ success: true, message: "Email подтвержден" });
-  } catch (error) {
-    console.error("Ошибка при подтверждении кода:", error);
-    res.status(500).json({ success: false, message: "Ошибка сервера" });
-  }
-};
+    try {
+      const user = await User.findOne({ where: { email } });
+
+      if (!user || user.confirmationCode !== code) {
+        return res.status(400).json({ success: false, message: "Неверный код" });
+      }
+
+      user.isConfirmed = true;
+      user.confirmationCode = null;
+      await user.save();
+
+      res.json({ success: true, message: "Email подтвержден" });
+    } catch (error) {
+      console.error("Ошибка при подтверждении кода:", error);
+      res.status(500).json({ success: false, message: "Ошибка сервера" });
+    }
+  };
 
 export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body;
@@ -208,6 +208,8 @@ export const login = async (req: Request, res: Response) => {
     });
   }
 };
+
+
 export const forgotPassword = async (req: Request, res: Response) => {
   await body("email").isEmail().withMessage("Некорректный email").run(req);
 
@@ -229,15 +231,20 @@ export const forgotPassword = async (req: Request, res: Response) => {
 
     const token = jwt.sign(
       { userId: user.id },
-      process.env.JWT_SECRET || "8934haw3df72gfad93awd",
+      process.env.JWT_SECRET as string,
       {
         expiresIn: "1h",
       }
     );
 
-    console.log(
-      `Ссылка для восстановления пароля: ${process.env.CLIENT_URL}/reset-password/${token}`
-    );
+    const resetLink = `${process.env.TEST_RESET_LINK}?token=${token}`;
+ 
+    
+    await sendEmail(
+      user.email,
+      'Сброс пароля',
+      `Здравствуйте! Чтобы восстановить доступ к личному кабинету перейдите по сыллке:\n\n${resetLink}\n\nСсылка действительна 1 час. Иначе проигнорируйте данное письмо!`
+    )
 
     res.json({
       success: true,
@@ -264,7 +271,7 @@ export const resetPassword = async (req: Request, res: Response) => {
   try {
     const decoded: any = jwt.verify(
       token,
-      process.env.JWT_SECRET || "8934haw3df72gfad93awd"
+      process.env.JWT_SECRET as string
     );
 
     const user = await User.findByPk(decoded.userId);
@@ -275,8 +282,8 @@ export const resetPassword = async (req: Request, res: Response) => {
         .json({ success: false, message: "Пользователь не найден" });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
-    user.password = hashedPassword;
+  
+    user.password = password
     await user.save();
 
     res.json({ success: true, message: "Пароль успешно обновлен" });

@@ -4,7 +4,7 @@ import { Header } from "@widgets/Header";
 import { FooterComponent } from "@/widgets/Footer";
 import { Home } from "@/pages/Home/Home";
 import { Course } from "@/pages/Course/ui/Course";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useParams } from "react-router-dom";
 import { TeacherProfile } from "@/pages/Teacher";
 import { useScrollTop } from "@/shared/hooks/useScrollTop";
 import { lazy, Suspense, useEffect } from "react";
@@ -27,11 +27,15 @@ const AdminTeacher = lazy(() => import("@/pages/AdminTeacher/AdminTeacher"));
 const TeacherRequestsPage = lazy(
   () => import("@/pages/AdminTeacher/TeacherRequestsPage")
 );
+import { useSearchParams } from "react-router-dom";
 
 function App() {
   const fetchUser = useUserStore((state: any) => state.fetchUser);
+  const setVisibleModalLogin=useUserStore((state)=>state.setVisibleModalLogin)
   const { user } = useUserStore();
   const { hydrated } = useAuthHydration();
+  const [searchParams] = useSearchParams()
+  const token=searchParams.get('token')
 
   useScrollTop();
   useEffect(() => {
@@ -39,6 +43,13 @@ function App() {
       fetchUser();
     }
   }, [hydrated]);
+
+  useEffect(() => {
+    if (token) {
+      localStorage.setItem("reset-token", token);
+      setVisibleModalLogin(true)
+    }
+  }, [token]);
 
   return (
     <>
@@ -48,6 +59,7 @@ function App() {
         <Content>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/:token" element={<Home/>}/>
             <Route path="/teachers/:id" element={<TeacherProfile />} />
             <Route path="/courses/:slug" element={<Course />} />
             <Route

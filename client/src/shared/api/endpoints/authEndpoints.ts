@@ -20,12 +20,41 @@ export const confirmCode = async (values: any) => {
   }
 };
 
-export const requestNewPassword = async (values: any) => {
+export const resetPassword = async (values: any) => {
   try {
-    const response = await axiosApi.post('/new-password', values);
+    const response = await axiosApi.post('/reset-password', values);
     return response.data;
   } catch (error: any) {
     console.error('Ошибка  энпоинта восстановления пароля:', error);
+    throw error;
+  }
+};
+
+export const forgotPassword = async (values: any) => {
+  try {
+    const response = await axiosApi.post('/forgot-password', values);
+    return response.data;
+  } catch (error) {
+    console.error("Ошибка энпоинта при отправке почты на восстановление пароля")
+  }
+};
+
+
+export const changePassword = async (values: any) => {
+  const { userToken, oldPassword, newPassword } = values;
+
+  try {
+    const response = await axiosApi.post(
+      '/change-password',
+      { oldPassword, newPassword },
+      {
+        headers: {
+          Authorization: `Bearer ${userToken}`,
+        },
+      }
+    );
+    return response.data;
+  } catch (error: any) {
     throw error;
   }
 };

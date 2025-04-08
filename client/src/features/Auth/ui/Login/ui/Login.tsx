@@ -21,7 +21,7 @@ interface LoginFormValues {
   email: string;
   password: string;
 }
-export const Login = forwardRef((props, ref) => {
+export const Login = forwardRef<any,any>((props, ref) => {
   const navigate = useNavigate();
   const [loginType, setLoginType] = useState<"email" | "phone">("phone");
   const [form] = useForm();
@@ -29,6 +29,7 @@ export const Login = forwardRef((props, ref) => {
   const [loading, setLoading] = useState(false);
   const { width } = useWindowSize();
   const formRef = useRef<InputRef>(null);
+  const { errorSet } = props;
 
   useImperativeHandle(
     ref,
@@ -48,18 +49,19 @@ export const Login = forwardRef((props, ref) => {
     setLoading(true);
     try {
       const response = await getUserEmail(values);
-
+       console.log(response)
       if (!response?.success) {
-        throw new Error(response?.message || "Ошибка авторизации");
+        errorSet(true)
+        
       }
 
-      const { accessToken, refreshToken, user } = response;
+      const { accessToken, user } = response;
 
       if (!accessToken || !user) {
         throw new Error("Неполные данные авторизации");
       }
 
-      // Навигация после успешного входа
+      
       if (user.role === "admin") {
         navigate(`/profile/admin`);
       } else if (user.role === "teacher") {

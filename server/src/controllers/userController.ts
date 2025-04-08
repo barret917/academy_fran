@@ -84,7 +84,7 @@ export const changePassword = async (req: Request, res: Response) => {
         .json({ success: false, message: "Неверный пароль" });
     }
 
-    user.password = await bcrypt.hash(newPassword, 10);
+    user.password = newPassword
     await user.save();
 
     res.json({ success: true, message: "Пароль успешно изменён" });
