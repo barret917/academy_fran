@@ -1,5 +1,8 @@
 // CustomUpload.tsx
 import React, { useState } from "react";
+import { Upload, message } from "antd";
+import { UploadOutlined } from "@ant-design/icons";
+import type { UploadFile } from "antd";
 import axios from "axios";
 
 interface CustomUploadProps {
@@ -14,94 +17,79 @@ const BACKEND_LINK = import.meta.env.VITE_API_URL;
 const CustomUpload: React.FC<CustomUploadProps> = ({
   onUpload,
   defaultUrl,
+  initialImage,
+  label,
 }) => {
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [loading, setLoading] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string>(defaultUrl || "");
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.length) {
-      const file = e.target.files[0];
-      setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
-    }
-  };
-
-  const handleUpload = async () => {
-    if (!selectedFile) return;
-
+  const handleUpload = async (file: File) => {
     try {
       setLoading(true);
-      const response = await axios.get(
-        `${BACKEND_LINK}/api/upload?name=${selectedFile.name}`
+      const formData = new FormData();
+      formData.append("photo", file);
+
+      const response = await axios.post(
+        `${BACKEND_LINK}/api/upload`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
       );
-      const { url: presignedUrl } = response.data;
 
-      await axios.put(presignedUrl, selectedFile, {
-        headers: {
-          "Content-Type": selectedFile.type,
-        },
-      });
-
-      const imageUrl = presignedUrl.split("?")[0];
-      onUpload(imageUrl);
-      setPreviewUrl("");
-      setSelectedFile(null);
+      if (response.data.url) {
+        onUpload(response.data.url);
+        message.success("Фотография успешно загружена");
+      }
     } catch (error) {
       console.error("Ошибка загрузки:", error);
+      message.error("Ошибка при загрузке фотографии");
     } finally {
       setLoading(false);
     }
   };
 
+  const beforeUpload = (file: File) => {
+    const isImage = file.type.startsWith("image/");
+    if (!isImage) {
+      message.error("Можно загружать только изображения!");
+      return Upload.LIST_IGNORE;
+    }
+
+    const isLt5M = file.size / 1024 / 1024 < 5;
+    if (!isLt5M) {
+      message.error("Изображение должно быть меньше 5MB!");
+      return Upload.LIST_IGNORE;
+    }
+
+    return false;
+  };
+
   return (
     <div style={{ marginBottom: "20px" }}>
-      <input
-        type="file"
-        onChange={handleFileChange}
-        accept=".jpg, .jpeg, .png"
-        style={{ display: "none" }}
-        id="fileInput"
-      />
-
-      <button
-        type="button"
-        onClick={() => document.getElementById("fileInput")?.click()}
-        style={{
-          padding: "10px 20px",
-          border: "1px solid #1890ff",
-          borderRadius: "4px",
-          cursor: "pointer",
-          backgroundColor: "#fff",
-          color: "#1890ff",
+      {label && <div style={{ marginBottom: 8 }}>{label}</div>}
+      <Upload
+        name="photo"
+        listType="picture-card"
+        fileList={fileList}
+        beforeUpload={beforeUpload}
+        onChange={({ fileList: newFileList }) => {
+          setFileList(newFileList);
+          if (newFileList.length > 0 && newFileList[0].originFileObj) {
+            handleUpload(newFileList[0].originFileObj);
+          }
         }}
+        maxCount={1}
       >
-        {loading ? "Загрузка..." : "Выбрать фото"}
-      </button>
-
-      {previewUrl && (
-        <div style={{ marginTop: "10px" }}>
-          <img src={previewUrl} alt="Preview" style={{ maxWidth: "200px" }} />
-        </div>
-      )}
-
-      {selectedFile && (
-        <button
-          type="button"
-          onClick={handleUpload}
-          style={{
-            padding: "10px 20px",
-            border: "1px solid #1890ff",
-            borderRadius: "4px",
-            cursor: "pointer",
-            backgroundColor: "#fff",
-            color: "#1890ff",
-            marginTop: "10px",
-          }}
-        >
-          {loading ? "Загрузка...." : "Загрузить фото"}
-        </button>
-      )}
+        {fileList.length === 0 && (
+          <div>
+            <UploadOutlined />
+            <div style={{ marginTop: 8 }}>Загрузить</div>
+          </div>
+        )}
+      </Upload>
     </div>
   );
 };

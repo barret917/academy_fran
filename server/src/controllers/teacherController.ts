@@ -113,6 +113,7 @@ export const createTeacherWithUser = async (req: Request, res: Response) => {
   try {
     const {
       name,
+      lastName,
       email,
       phone,
       disciplineId,
@@ -123,11 +124,9 @@ export const createTeacherWithUser = async (req: Request, res: Response) => {
 
     // 1. Создаем пользователя
     const tempPassword = generateTempPassword();
-    const [firstName, ...lastNameParts] = name.split(" ");
-    const lastName = lastNameParts.join(" ") || "";
 
     const user = await User.create({
-      firstName,
+      firstName: name,
       lastName,
       email,
       birthDate: undefined,
@@ -141,7 +140,7 @@ export const createTeacherWithUser = async (req: Request, res: Response) => {
 
     const teacher = await Teacher.create({
       userId: user.id,
-      name,
+      name: `${name} ${lastName}`,
       email,
       phone,
       disciplineId,
@@ -153,7 +152,7 @@ export const createTeacherWithUser = async (req: Request, res: Response) => {
 
     const emailSubject = "Ваши учетные данные для Frantsuz Academy";
     const emailText =
-      `Здравствуйте, ${name}!\n\n` +
+      `Здравствуйте, ${name} ${lastName}!\n\n` +
       `Вы были зарегистрированы как преподаватель в Frantsuz Academy.\n\n` +
       `Ваши данные для входа:\n` +
       `Email: ${email}\n` +

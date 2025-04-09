@@ -1,54 +1,74 @@
 import express from "express";
-import { sequelize } from "./config/config";
-import { initializeModels } from "./models/iniatializeModels";
-
-import authRoutes from "./routes/authRoutes";
+import cors from "cors";
+import path from "path";
+import { fileURLToPath } from "url";
 import desciplinesRoutes from "./routes/desciplinesRoutes";
 import teacherRoutes from "./routes/teacherRouters";
+import authRoutes from "./routes/authRoutes";
+import userRoutes from "./routes/userRouter";
 import questionsRoutes from "./routes/questionsRoutes";
 import enrollmentsRoutes from "./routes/enrollmentsRoutes";
-import uploadRouter from "./routes/uploadRoutes";
-import userRoutes from "./routes/userRouter";
+import uploadRoutes from "./routes/uploadRoutes";
+import { sequelize } from "./config/config";
+import { config } from "dotenv";
 
-import dotenv from "dotenv";
-dotenv.config();
+config();
 
-import cors from "cors";
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
+// Создаем директории для загрузок, если они не существуют
+const uploadsDir = path.join(__dirname, "..", "..", "uploads", "disciplines");
+const teachersUploadsDir = path.join(
+  __dirname,
+  "..",
+  "..",
+  "uploads",
+  "teachers"
+);
+import fs from "fs";
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+if (!fs.existsSync(teachersUploadsDir)) {
+  fs.mkdirSync(teachersUploadsDir, { recursive: true });
+}
+
+// Middleware
+app.use(cors());
+app.use(express.json());
 app.use(
-  cors({
-    origin: "*",
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
+  "/uploads",
+  express.static(path.join(__dirname, "..", "..", "uploads"))
 );
 
-app.use(express.json());
-
+// Инициализация моделей
+import { initializeModels } from "./models/iniatializeModels";
 initializeModels();
 
-app.use("/api", authRoutes);
+// Routes
 app.use("/api", desciplinesRoutes);
 app.use("/api", teacherRoutes);
+app.use("/api", authRoutes);
+app.use("/api", userRoutes);
 app.use("/api", questionsRoutes);
 app.use("/api", enrollmentsRoutes);
-app.use("/api", uploadRouter);
-app.use("/api", userRoutes);
+app.use("/api", uploadRoutes);
 
-sequelize
-  .sync()
-  .then(async () => {
-    try {
-      app.listen(PORT, "0.0.0.0", () => {
-        console.log(`Server is running on port ${PORT}`);
-      });
-    } catch (error) {
-      console.error("Ошибка загрузки данных:", error);
-    }
-  })
-  .catch((error: Error) =>
-    console.error("Unable to connect to the database:", error)
-  );
+// Start server
+const start = async () => {
+  try {
+    await sequelize.authenticate();
+    await sequelize.sync();
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Unable to connect to the database:", error);
+  }
+};
+
+start();

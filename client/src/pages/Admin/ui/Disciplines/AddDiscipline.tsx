@@ -15,7 +15,7 @@ import {
   UploadOutlined,
 } from "@ant-design/icons";
 import type { UploadFile } from "antd";
-import { uploadToMinio } from "@/shared/api";
+import axios from "axios";
 
 interface AddDisciplineTypes {
   visible: boolean;
@@ -52,10 +52,18 @@ const AddDiscipline: React.FC<AddDisciplineTypes> = ({
       setLoading(true);
       const values = await form.validateFields();
 
+      // Преобразуем цены в числа
+      const numericValues = {
+        ...values,
+        priceIndividual: Number(values.priceIndividual),
+        priceGroup: Number(values.priceGroup),
+        priceCourse: Number(values.priceCourse),
+      };
+
       // Валидация файлов перед загрузкой
       const validateFile = (file: File) => {
-        const MAX_SIZE = 10 * 1024 * 1024; // 10MB
-        const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+        const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+        const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/jpg"];
 
         if (file.size > MAX_SIZE) {
           throw new Error(
@@ -70,54 +78,38 @@ const AddDiscipline: React.FC<AddDisciplineTypes> = ({
         }
       };
 
-      // Загрузка главного изображения
-      let mainImageUrl = "";
+      // Создаем FormData для отправки файлов
+      const formData = new FormData();
+
+      // Добавляем основные данные
+      formData.append("name", numericValues.name);
+      formData.append("duration", numericValues.duration);
+      formData.append("description", numericValues.description);
+      formData.append("benefits", JSON.stringify(numericValues.benefits));
+      formData.append(
+        "priceIndividual",
+        numericValues.priceIndividual.toString()
+      );
+      formData.append("priceGroup", numericValues.priceGroup.toString());
+      formData.append("priceCourse", numericValues.priceCourse.toString());
+
+      // Добавляем главное изображение
       if (mainImageList[0]?.originFileObj) {
-        try {
-          const file = mainImageList[0].originFileObj as File;
-          validateFile(file);
-          mainImageUrl = await uploadToMinio(file);
-          message.success("Главное изображение загружено");
-        } catch (error: any) {
-          message.error(
-            `Ошибка загрузки главного изображения: ${error.message}`
-          );
-          throw error;
-        }
+        const file = mainImageList[0].originFileObj as File;
+        validateFile(file);
+        formData.append("mainImage", file);
       }
 
-      // Загрузка дополнительных изображений
-      let uploadedUrls: string[] = [];
-      if (fileList.length > 0) {
-        try {
-          uploadedUrls = await Promise.all(
-            fileList.map(async (file) => {
-              if (!file.originFileObj) return "";
-              try {
-                validateFile(file.originFileObj);
-                const url = await uploadToMinio(file.originFileObj);
-                return url;
-              } catch (error) {
-                console.error(`Ошибка загрузки файла ${file.name}:`, error);
-                return "";
-              }
-            })
-          );
-          uploadedUrls = uploadedUrls.filter((url) => url !== "");
-          message.success(`Загружено ${uploadedUrls.length} изображений`);
-        } catch (error) {
-          message.error("Ошибка загрузки дополнительных изображений");
-          throw error;
+      // Добавляем дополнительные изображения
+      fileList.forEach((file) => {
+        if (file.originFileObj) {
+          validateFile(file.originFileObj);
+          formData.append("images", file.originFileObj);
         }
-      }
+      });
 
-      const dataToSend = {
-        ...values,
-        mainImage: mainImageUrl || null,
-        images: uploadedUrls,
-      };
-
-      await onAdd(dataToSend);
+      // Отправляем данные на сервер
+      await onAdd(formData);
 
       message.success("Дисциплина успешно добавлена");
       form.resetFields();
@@ -174,7 +166,7 @@ const AddDiscipline: React.FC<AddDisciplineTypes> = ({
           {/* Главное изображение */}
           <Form.Item
             label="Главное изображение"
-            extra="Рекомендуемый размер: 800x600px. Макс. размер: 10MB"
+            extra="Рекомендуемый размер: 800x600px. Макс. размер: 5MB"
           >
             <Upload
               listType="picture-card"
@@ -258,107 +250,122 @@ const AddDiscipline: React.FC<AddDisciplineTypes> = ({
           </Form.List>
 
           {/* Цены */}
-          <Form.Item
-            name="priceIndividual"
-            label="Цена за индивидуальное занятие"
-            rules={[{ pattern: /^\d+$/, message: "Введите корректную цену" }]}
-          >
-            <Input placeholder="Например 4000" addonAfter="₽" />
-          </Form.Item>
+          <Space direction="vertical" style={{ width: "100%" }}>
+            <Form.Item
+              name="priceIndividual"
+              label="Цена за индивидуальное занятие"
+              rules={[
+                { required: true, message: "Введите цену!" },
+                {
+                  validator: (_, value) => {
+                    if (value && isNaN(Number(value))) {
+                      return Promise.reject("Введите число!");
+                    }
+                    return Promise.resolve();
+                  },
+                },
+              ]}
+            >
+              <Input type="number" placeholder="Введите цену" />
+            </Form.Item>
 
-          <Form.Item
-            name="priceGroup"
-            label="Цена за групповое занятие"
-            rules={[{ pattern: /^\d+$/, message: "Введите корректную цену" }]}
-          >
-            <Input placeholder="Например 2000" addonAfter="₽" />
-          </Form.Item>
+            <Form.Item
+              name="priceGroup"
+              label="Цена за групповое занятие"
+              rules={[
+                { required: true, message: "Введите цену!" },
+                {
+                  validator: (_, value) => {
+                    if (value && isNaN(Number(value))) {
+                      return Promise.reject("Введите число!");
+                    }
+                    return Promise.resolve();
+                  },
+                },
+              ]}
+            >
+              <Input type="number" placeholder="Введите цену" />
+            </Form.Item>
 
-          <Form.Item
-            name="priceCourse"
-            label="Цена за весь курс"
-            rules={[{ pattern: /^\d+$/, message: "Введите корректную цену" }]}
-          >
-            <Input placeholder="Например 30000" addonAfter="₽" />
-          </Form.Item>
+            <Form.Item
+              name="priceCourse"
+              label="Цена за курс"
+              rules={[
+                { required: true, message: "Введите цену!" },
+                {
+                  validator: (_, value) => {
+                    if (value && isNaN(Number(value))) {
+                      return Promise.reject("Введите число!");
+                    }
+                    return Promise.resolve();
+                  },
+                },
+              ]}
+            >
+              <Input type="number" placeholder="Введите цену" />
+            </Form.Item>
+          </Space>
 
           {/* Дополнительные изображения */}
           <Form.Item
             label="Дополнительные изображения"
-            extra="Можно загрузить несколько изображений. Макс. размер каждого: 10MB"
+            extra="Макс. размер каждого файла: 5MB"
           >
             <Upload
+              listType="picture-card"
               fileList={fileList}
               beforeUpload={beforeUpload}
-              onChange={({ fileList }) => setFileList(fileList)}
-              multiple
-              listType="picture"
-              accept="image/*"
               onPreview={handlePreview}
+              onChange={({ fileList }) => setFileList(fileList)}
+              accept="image/*"
+              multiple
             >
-              <Button icon={<UploadOutlined />}>Выберите файлы</Button>
+              {fileList.length < 10 && (
+                <div>
+                  <UploadOutlined />
+                  <div style={{ marginTop: 8 }}>Загрузить</div>
+                </div>
+              )}
             </Upload>
           </Form.Item>
 
-          <Button
-            type="primary"
-            htmlType="submit"
-            style={styles.submitButton}
-            loading={loading}
-            disabled={loading}
-          >
-            Добавить дисциплину
-          </Button>
+          {/* Кнопки */}
+          <Form.Item>
+            <Space>
+              <Button type="primary" htmlType="submit" loading={loading}>
+                Сохранить
+              </Button>
+              <Button onClick={handleCancel}>Отмена</Button>
+            </Space>
+          </Form.Item>
         </Form>
-
-        {/* Модальное окно превью */}
-        <Modal
-          open={previewVisible}
-          footer={null}
-          onCancel={() => setPreviewVisible(false)}
-          width="80%"
-        >
-          <img alt="Превью" style={{ width: "100%" }} src={previewImage} />
-        </Modal>
       </div>
     </Modal>
   );
 };
 
-const styles: Record<string, React.CSSProperties> = {
+const styles = {
   container: {
     padding: "20px",
-    background: "#fff",
-    borderRadius: "8px",
-    maxWidth: "500px",
-    margin: "auto",
   },
   title: {
-    textAlign: "center",
     marginBottom: "20px",
   },
   form: {
-    width: "100%",
+    maxWidth: "800px",
   },
   label: {
-    fontWeight: "bold",
-    marginBottom: "10px",
     display: "block",
+    marginBottom: "8px",
   },
   space: {
     display: "flex",
-    alignItems: "center",
-    width: "100%",
-    gap: "10px",
+    marginBottom: "8px",
   },
   icon: {
-    color: "red",
-    fontSize: "18px",
+    fontSize: "20px",
+    color: "#ff4d4f",
     cursor: "pointer",
-  },
-  submitButton: {
-    width: "100%",
-    marginTop: "20px",
   },
 };
 

@@ -17,6 +17,7 @@ interface Discipline {
 
 interface TeacherFormValues {
   name: string;
+  lastName: string;
   disciplineId: number;
   description: string;
   email: string;
@@ -126,16 +127,28 @@ export const AddTeacher: React.FC<AddTeacherProps> = ({
 
         <Form.Item
           name="name"
-          label="Полное имя"
+          label="Имя"
           rules={[
             {
               required: true,
-              message: "Пожалуйста, введите ФИО преподавателя",
+              message: "Пожалуйста, введите имя преподавателя",
             },
-            { min: 5, message: "ФИО должно содержать минимум 5 символов" },
           ]}
         >
-          <Input placeholder="Иванов Иван Иванович" />
+          <Input placeholder="Иван" />
+        </Form.Item>
+
+        <Form.Item
+          name="lastName"
+          label="Фамилия"
+          rules={[
+            {
+              required: true,
+              message: "Пожалуйста, введите фамилию преподавателя",
+            },
+          ]}
+        >
+          <Input placeholder="Иванов" />
         </Form.Item>
 
         <Form.Item
