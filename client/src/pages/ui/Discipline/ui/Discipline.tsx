@@ -39,7 +39,7 @@ export const DisciplinesGrid = () => {
             <Link to={`/courses/${item.id}`}>
               <GridItemContainer>
                 <ItemImage
-                  src={`${BACKEND_LINK}${item.mainImage}`}
+                  src={`../../../../../..${item.mainImage}`}
                   alt={item.name}
                   onError={(e) => {
                     const target = e.target as HTMLImageElement;

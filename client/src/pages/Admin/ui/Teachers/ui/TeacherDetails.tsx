@@ -50,7 +50,7 @@ export const TeacherDetails = ({
           width: "200px",
           height: "200px",
         }}
-        src={`${BACKEND_LINK}${teacher.photo}`}
+        src={`../../../../../../../${teacher.photo}`}
         alt=""
       />
       <StyledDescriptions bordered column={1}>
