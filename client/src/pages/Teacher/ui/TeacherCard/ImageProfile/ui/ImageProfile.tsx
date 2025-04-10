@@ -11,10 +11,13 @@ interface ListMeritsProps {
     action: string[];
   }[];
 }
+
+const BACKEND_LINK = import.meta.env.VITE_API_URL;
+
 export const ImageProfile: React.FC<any> = ({ teacher }: any) => {
   return (
     <PhotoWrapper>
-      <Image src={`${teacher.photo}`} />
+      <Image src={`${BACKEND_LINK}${teacher.photo}`} />
     </PhotoWrapper>
   );
 };
