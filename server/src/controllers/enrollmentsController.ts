@@ -149,6 +149,12 @@ export const acceptEnrollment = async (req: Request, res: Response) => {
     const { id } = req.params;
     const { teacherId } = req.body;
 
+    // Валидация teacherId
+    if (!teacherId) {
+      await transaction.rollback();
+      return res.status(400).json({ message: "Teacher ID is required" });
+    }
+
     // 1. Находим заявку
     const enrollment = await Enrollment.findByPk(id, { transaction });
     if (!enrollment) {
@@ -162,18 +168,23 @@ export const acceptEnrollment = async (req: Request, res: Response) => {
       return res.status(400).json({ message: "Enrollment already accepted" });
     }
 
-    // 3. Обновляем заявку (только статус и teacherId)
+    // 3. Обновляем заявку
     await enrollment.update(
       {
         status: EnrollmentStatus.ACCEPTED,
-        teacherId, // Сохраняем ID учителя
+        teacherId,
       },
       { transaction }
     );
 
+    // 4. Обновляем данные пользователя
     const user = await User.findByPk(enrollment.userId, { transaction });
-
     if (user) {
+      // Инициализируем массивы, если они null/undefined
+      user.enrolledDisciplineIds = user.enrolledDisciplineIds || [];
+      user.teachers = user.teachers || [];
+
+      // Добавляем disciplineId, если его еще нет
       if (!user.enrolledDisciplineIds.includes(enrollment.disciplineId)) {
         user.enrolledDisciplineIds = [
           ...user.enrolledDisciplineIds,
@@ -181,6 +192,7 @@ export const acceptEnrollment = async (req: Request, res: Response) => {
         ];
       }
 
+      // Добавляем teacherId, если его еще нет
       if (!user.teachers.includes(teacherId)) {
         user.teachers = [...user.teachers, teacherId];
       }
@@ -189,10 +201,10 @@ export const acceptEnrollment = async (req: Request, res: Response) => {
     }
 
     await transaction.commit();
-
     res.json(enrollment);
   } catch (error: any) {
     await transaction.rollback();
+    console.error("Error in acceptEnrollment:", error);
     res.status(500).json({
       message: "Error accepting enrollment",
       error: error.message,

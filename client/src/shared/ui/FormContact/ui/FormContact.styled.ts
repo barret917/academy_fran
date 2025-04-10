@@ -1,7 +1,7 @@
-import { Input, Button,Form} from 'antd';
-import styled from 'styled-components';
-import { MEDIA } from '@/shared/constants/media';
-import backImage from '@assets/quesion.png'; 
+import { Input, Button, Form } from "antd";
+import styled from "styled-components";
+import { MEDIA } from "@/shared/constants/media";
+import backImage from "@assets/quesion.png";
 
 export const FormWrapper = styled.div`
   display: flex;
@@ -16,7 +16,7 @@ export const FormWrapper = styled.div`
   margin-bottom: 30px;
   height: 500px;
   ${MEDIA.main} {
-    height: 350px;
+    height: 450px;
     width: 80%;
   }
 `;
@@ -25,18 +25,18 @@ export const FormContent = styled(Form)`
   flex: 1;
   padding: 30px;
 
-  ${MEDIA.phone_small}{
-    padding:13px;
+  ${MEDIA.phone_small} {
+    padding: 13px;
   }
 `;
 
 export const Title = styled.h2`
   font-size: 24px;
   font-weight: bold;
-  padding-top:30px;
-  text-align:center;
-  ${MEDIA.phone_small}{
-    font-size:18px;
+  padding-top: 30px;
+  text-align: center;
+  ${MEDIA.phone_small} {
+    font-size: 18px;
   }
 `;
 
