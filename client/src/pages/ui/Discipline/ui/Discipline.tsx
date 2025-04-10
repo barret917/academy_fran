@@ -39,7 +39,7 @@ export const DisciplinesGrid = () => {
             <Link to={`/courses/${item.id}`}>
               <GridItemContainer>
                 <ItemImage
-                  src={`http://89.108.70.233:3001${item.mainImage}`}
+                  src={`https://89.108.70.233:3001${item.mainImage}`}
                   alt={item.name}
                 />
                 <Text>{item.name}</Text>

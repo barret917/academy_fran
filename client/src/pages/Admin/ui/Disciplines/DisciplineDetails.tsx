@@ -76,7 +76,7 @@ const DisciplineDetails = ({ visible, discipline, onClose }: any) => {
                 <div key={idx}>
                   <Image
                     className="carousel-image"
-                    src={`http://89.108.70.233:3001${src}`}
+                    src={`https://89.108.70.233:3001${src}`}
                     alt={`discipline-${idx}`}
                     preview={true}
                   />
