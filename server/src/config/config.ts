@@ -7,8 +7,8 @@ interface DbConfig {
 const config: DbConfig = {
   development: {
     username: process.env.DB_USERNAME || "ruslanmakiev",
-    password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME || "frantsuz_academy",
+    password: process.env.DB_PASSWORD || "ваш_пароль",
+    database: process.env.DB_NAME || "frantsuz",
     host: process.env.DB_HOST || "localhost",
     dialect: "postgres",
     define: {
