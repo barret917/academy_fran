@@ -21,7 +21,7 @@ export const CarouselCustom = () => {
   const [disciplines, setDisciplines] = useState<any>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const BACKEND_LINK = import.meta.env.VITE_API_URL;
+  const BACKEND_LINK = import.meta.env.VITE_API_IMAGE_URL;
 
   useEffect(() => {
     const fetchTeachers = async () => {

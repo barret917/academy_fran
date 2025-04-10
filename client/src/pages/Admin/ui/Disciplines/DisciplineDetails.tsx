@@ -37,7 +37,7 @@ const StyledCarouselWrapper = styled.div`
   }
 `;
 
-const BACKEND_LINK = import.meta.env.VITE_API_URL;
+const BACKEND_LINK = import.meta.env.VITE_API_IMAGE_URL;
 
 const DisciplineDetails = ({ visible, discipline, onClose }: any) => {
   return (

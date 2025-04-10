@@ -21,7 +21,7 @@ const StyledDescriptions = styled(Descriptions)`
     color: #262626;
   }
 `;
-const BACKEND_LINK = import.meta.env.VITE_API_URL;
+const BACKEND_LINK = import.meta.env.VITE_API_IMAGE_URL;
 
 export const TeacherDetails = ({
   teacher,

@@ -12,7 +12,7 @@ interface ListMeritsProps {
   }[];
 }
 
-const BACKEND_LINK = import.meta.env.VITE_API_URL;
+const BACKEND_LINK = import.meta.env.VITE_API_IMAGE_URL;
 
 export const ImageProfile: React.FC<any> = ({ teacher }: any) => {
   return (

@@ -18,7 +18,7 @@ interface DisciplineItem {
   mainImage: string;
 }
 
-const BACKEND_LINK = import.meta.env.VITE_API_URL;
+const BACKEND_LINK = import.meta.env.VITE_API_IMAGE_URL;
 
 export const DisciplinesGrid = () => {
   const [disciplines, setDisciplines] = useState<DisciplineItem[]>([]);
