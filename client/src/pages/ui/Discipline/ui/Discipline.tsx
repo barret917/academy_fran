@@ -22,7 +22,6 @@ const BACKEND_LINK = import.meta.env.VITE_API_URL;
 
 export const DisciplinesGrid = () => {
   const [disciplines, setDisciplines] = useState<DisciplineItem[]>([]);
-  console.log(disciplines);
   useEffect(() => {
     const fetchData = async () => {
       const data = await getAllDisciplines();

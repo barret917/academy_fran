@@ -31,11 +31,13 @@ import { useSearchParams } from "react-router-dom";
 
 function App() {
   const fetchUser = useUserStore((state: any) => state.fetchUser);
-  const setVisibleModalLogin=useUserStore((state)=>state.setVisibleModalLogin)
+  const setVisibleModalLogin = useUserStore(
+    (state) => state.setVisibleModalLogin
+  );
   const { user } = useUserStore();
   const { hydrated } = useAuthHydration();
-  const [searchParams] = useSearchParams()
-  const token=searchParams.get('token')
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token");
 
   useScrollTop();
   useEffect(() => {
@@ -47,7 +49,7 @@ function App() {
   useEffect(() => {
     if (token) {
       localStorage.setItem("reset-token", token);
-      setVisibleModalLogin(true)
+      setVisibleModalLogin(true);
     }
   }, [token]);
 
@@ -59,7 +61,7 @@ function App() {
         <Content>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/:token" element={<Home/>}/>
+            <Route path="/:token" element={<Home />} />
             <Route path="/teachers/:id" element={<TeacherProfile />} />
             <Route path="/courses/:slug" element={<Course />} />
             <Route

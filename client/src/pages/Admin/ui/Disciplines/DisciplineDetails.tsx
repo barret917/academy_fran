@@ -1,5 +1,5 @@
 import React from "react";
-import { Modal, Descriptions,Typography,Image, Carousel } from "antd";
+import { Modal, Descriptions, Typography, Image, Carousel } from "antd";
 import styled from "styled-components";
 
 const { Text } = Typography;
@@ -18,11 +18,11 @@ const StyledCarouselWrapper = styled.div`
   margin: 0 auto;
 
   .slick-slide {
-    padding: 0 10px; 
+    padding: 0 10px;
   }
 
   .slick-list {
-    margin: 0 -10px; 
+    margin: 0 -10px;
   }
 
   .ant-image {
@@ -36,15 +36,18 @@ const StyledCarouselWrapper = styled.div`
     cursor: pointer;
   }
 `;
+
+const BACKEND_LINK = import.meta.env.VITE_API_URL;
+
 const DisciplineDetails = ({ visible, discipline, onClose }: any) => {
-  console.log(discipline.benefits)
   return (
     <Modal
       title="Детали дисциплины"
       open={visible}
       onCancel={onClose}
       footer={null}
-      width={600}>
+      width={600}
+    >
       <StyledDescriptions bordered column={1}>
         <Descriptions.Item label="Предмет">{discipline.name}</Descriptions.Item>
         <Descriptions.Item label="Продолжительность">
@@ -54,7 +57,9 @@ const DisciplineDetails = ({ visible, discipline, onClose }: any) => {
           {discipline.description}
         </Descriptions.Item>
         <Descriptions.Item label="Преимущества">
-          {discipline.benefits.map((text:any,index:any) => (<div key={index}>{text}</div>))}
+          {discipline.benefits.map((text: any, index: any) => (
+            <div key={index}>{text}</div>
+          ))}
         </Descriptions.Item>
         <Descriptions.Item label="Преподаватели">
           {discipline.teacherIds}
@@ -62,20 +67,16 @@ const DisciplineDetails = ({ visible, discipline, onClose }: any) => {
       </StyledDescriptions>
       {discipline.images?.length > 0 && (
         <StyledCarouselWrapper>
-          <Text strong style={{ display: 'block', marginBottom: 8 }}>
+          <Text strong style={{ display: "block", marginBottom: 8 }}>
             Галерея:
           </Text>
           <Image.PreviewGroup>
-            <Carousel
-              dots
-              autoplay
-              speed={2500}
-            >
+            <Carousel dots autoplay speed={2500}>
               {discipline.images.map((src: string, idx: number) => (
                 <div key={idx}>
                   <Image
                     className="carousel-image"
-                    src={src}
+                    src={`${BACKEND_LINK}${src}`}
                     alt={`discipline-${idx}`}
                     preview={true}
                   />

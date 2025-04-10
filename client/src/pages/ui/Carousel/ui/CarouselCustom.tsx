@@ -1,12 +1,18 @@
 import { useState, useEffect } from "react";
-import { Button, CarouselContainer, Container, Image, Name, Role, Slide, SlideWrapper } from "./Carousel.styled";
+import {
+  Button,
+  CarouselContainer,
+  Container,
+  Image,
+  Name,
+  Role,
+  Slide,
+  SlideWrapper,
+} from "./Carousel.styled";
 import { Link } from "react-router-dom";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import image from "@assets/carouselImage.png";
-import { getAllDisciplines,getAllTeachers} from "@/shared/api/endpoints";
-
-
-
+import { getAllDisciplines, getAllTeachers } from "@/shared/api/endpoints";
 
 export const CarouselCustom = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -20,7 +26,7 @@ export const CarouselCustom = () => {
   useEffect(() => {
     const fetchTeachers = async () => {
       try {
-        const response = await getAllTeachers()
+        const response = await getAllTeachers();
         setTeachers(response);
         setLoading(false);
       } catch (err) {
@@ -33,7 +39,7 @@ export const CarouselCustom = () => {
     fetchTeachers();
 
     const fetchDisciplines = async () => {
-      const responseDisciplines = await getAllDisciplines()
+      const responseDisciplines = await getAllDisciplines();
       setDisciplines(responseDisciplines);
     };
     fetchDisciplines();
@@ -103,7 +109,8 @@ export const CarouselCustom = () => {
     <Container id="teachers">
       <h2
         className="title"
-        style={{ fontSize: '35px', marginBottom: '15px', textAlign: 'center' }}>
+        style={{ fontSize: "35px", marginBottom: "15px", textAlign: "center" }}
+      >
         НАШИ ПРЕПОДАВАТЕЛИ
       </h2>
       <CarouselContainer>
@@ -116,8 +123,12 @@ export const CarouselCustom = () => {
               <div className="card-content">
                 <Link
                   to={`/teachers/${slide.id}`}
-                  style={{ textDecoration: 'none', color: 'inherit' }}>
-                  <Image src={slide.photo || image} alt={slide.name} />
+                  style={{ textDecoration: "none", color: "inherit" }}
+                >
+                  <Image
+                    src={`${BACKEND_LINK}${slide.photo}`}
+                    alt={slide.name}
+                  />
                   <Name>{slide.name}</Name>
                   <Role>
                     {disciplinesMap(slide.disciplineId || slide.discipline_id)}
@@ -134,5 +145,3 @@ export const CarouselCustom = () => {
     </Container>
   );
 };
-
-

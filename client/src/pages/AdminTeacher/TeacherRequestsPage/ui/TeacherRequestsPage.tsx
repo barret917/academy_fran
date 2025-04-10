@@ -121,7 +121,7 @@ const TeacherRequestsPage = () => {
     }
     try {
       setLoading(true);
-      const endpoint = `${BACKEND_LINK}/api/enrollments/${enrollmentId}/${
+      const endpoint = `/enrollments/${enrollmentId}/${
         newStatus === "accepted" ? "accept" : "reject"
       }`;
 
@@ -151,7 +151,9 @@ const TeacherRequestsPage = () => {
       message.error(
         `Не удалось ${
           newStatus === "accepted" ? "принять" : "отклонить"
-        } заявку`
+        } заявку: ${
+          error instanceof Error ? error.message : "Неизвестная ошибка"
+        }`
       );
     } finally {
       setLoading(false);

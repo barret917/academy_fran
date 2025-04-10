@@ -1,4 +1,3 @@
-
 import { Modal, Descriptions } from "antd";
 import styled from "styled-components";
 
@@ -22,8 +21,14 @@ const StyledDescriptions = styled(Descriptions)`
     color: #262626;
   }
 `;
+const BACKEND_LINK = import.meta.env.VITE_API_URL;
 
-export const TeacherDetails = ({ teacher, visible, onClose, disciplines }: any) => {
+export const TeacherDetails = ({
+  teacher,
+  visible,
+  onClose,
+  disciplines,
+}: any) => {
   const disciplineTitle =
     disciplines.find((d: any) => d.id === teacher.disciplineId)?.title ||
     "Нет данных";
@@ -45,7 +50,7 @@ export const TeacherDetails = ({ teacher, visible, onClose, disciplines }: any) 
           width: "200px",
           height: "200px",
         }}
-        src={teacher.photo}
+        src={`${BACKEND_LINK}${teacher.photo}`}
         alt=""
       />
       <StyledDescriptions bordered column={1}>
@@ -72,5 +77,3 @@ export const TeacherDetails = ({ teacher, visible, onClose, disciplines }: any) 
     </StyledModal>
   );
 };
-
-
