@@ -50,7 +50,7 @@ export const TeacherDetails = ({
           width: "200px",
           height: "200px",
         }}
-        src={`../../../../../../../${teacher.photo}`}
+        src={`http://89.108.70.233:3001${teacher.photo}`}
         alt=""
       />
       <StyledDescriptions bordered column={1}>

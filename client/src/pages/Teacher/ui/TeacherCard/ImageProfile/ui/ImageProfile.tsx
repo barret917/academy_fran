@@ -17,7 +17,7 @@ const BACKEND_LINK = import.meta.env.VITE_API_IMAGE_URL;
 export const ImageProfile: React.FC<any> = ({ teacher }: any) => {
   return (
     <PhotoWrapper>
-      <Image src={`../../../../../../../../${teacher.photo}`} />
+      <Image src={`http://89.108.70.233:3001${teacher.photo}`} />
     </PhotoWrapper>
   );
 };

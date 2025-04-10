@@ -39,13 +39,8 @@ export const DisciplinesGrid = () => {
             <Link to={`/courses/${item.id}`}>
               <GridItemContainer>
                 <ItemImage
-                  src={`../../../../../..${item.mainImage}`}
+                  src={`http://89.108.70.233:3001${item.mainImage}`}
                   alt={item.name}
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.src =
-                      "https://via.placeholder.com/300x200?text=No+Image";
-                  }}
                 />
                 <Text>{item.name}</Text>
               </GridItemContainer>
