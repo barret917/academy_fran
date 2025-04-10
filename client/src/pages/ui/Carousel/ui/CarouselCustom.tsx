@@ -126,7 +126,7 @@ export const CarouselCustom = () => {
                   style={{ textDecoration: "none", color: "inherit" }}
                 >
                   <Image
-                    src={`https://89.108.70.233:3001${slide.photo}`}
+                    src={`https://frantsuz.ru${slide.photo}`}
                     alt={slide.name}
                   />
                   <Name>{slide.name}</Name>
