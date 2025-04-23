@@ -234,7 +234,11 @@ export const AnotherDocumentContainer = styled.div`
   display: flex;
   gap: 20px;
   ${MEDIA.tablet} {
-    display: none;
+    /* display: none; */
+  }
+
+  ${MEDIA.phone}{
+    flex-direction:column;
   }
 `;
 export const DoItTitle = styled.p`
@@ -259,7 +263,7 @@ export const TwoContainerFooter = styled.div`
   }
 
   ${MEDIA.phone} {
-    display: none;
+    /* display: none; */
   }
 `;
 export const Hr = styled.hr`
