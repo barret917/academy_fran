@@ -189,6 +189,7 @@ export const SvgSocial = styled.img`
 export const ContainerMyProject = styled.div`
   display: grid;
   grid-template-columns: 32% 32% 32%;
+  overflow:hidden;
   gap: 30px;
   @media (max-width:1345px){
     gap:18px;
