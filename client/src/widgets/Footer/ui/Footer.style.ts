@@ -45,9 +45,9 @@ export const RightContainer = styled.div`
   text-align: center;
   margin-bottom: 10px;
 
-  ${MEDIA.main} {
+  /* ${MEDIA.main} {
     display: none;
-  }
+  } */
 `;
 export const Title = styled.h1`
   color: #a69249;
@@ -192,6 +192,13 @@ export const ContainerMyProject = styled.div`
   gap: 30px;
   @media (max-width:1345px){
     gap:18px;
+  }
+  @media (max-width:500px){
+    grid-template-columns:50% 50%;
+  }
+
+  ${MEDIA.phone_small}{
+    grid-template-columns:100%
   }
 `;
 export const LogoImage = styled.img`
