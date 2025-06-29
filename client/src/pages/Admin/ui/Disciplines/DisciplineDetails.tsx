@@ -37,8 +37,6 @@ const StyledCarouselWrapper = styled.div`
   }
 `;
 
-const BACKEND_LINK = import.meta.env.VITE_API_IMAGE_URL;
-
 const DisciplineDetails = ({ visible, discipline, onClose }: any) => {
   return (
     <Modal
@@ -76,7 +74,7 @@ const DisciplineDetails = ({ visible, discipline, onClose }: any) => {
                 <div key={idx}>
                   <Image
                     className="carousel-image"
-                    src={`https://frantsuz.ru${src}`}
+                    src={`${import.meta.env.VITE_API_URL}${src}`}
                     alt={`discipline-${idx}`}
                     preview={true}
                   />

@@ -9,7 +9,7 @@ import userRoutes from "./routes/userRouter";
 import questionsRoutes from "./routes/questionsRoutes";
 import enrollmentsRoutes from "./routes/enrollmentsRoutes";
 import uploadRoutes from "./routes/uploadRoutes";
-import { sequelize } from "./config/config";
+import { sequelize } from "./config/databaseConfig";
 import { config } from "dotenv";
 
 config();
@@ -18,7 +18,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 3001;
 
 // Создаем директории для загрузок, если они не существуют
 const uploadsDir = path.join(__dirname, "..", "..", "uploads", "disciplines");
@@ -61,10 +60,11 @@ app.use("/api", uploadRoutes);
 const start = async () => {
   try {
     await sequelize.authenticate();
+    console.log("Connected to the database");
     await sequelize.sync();
-    app.listen(3001, "0.0.0.0", () => {
-      // Добавлен хост '0.0.0.0'
-      console.log(`Server is running on http://0.0.0.0:${PORT}`);
+    const port = process.env.PORT ? parseInt(process.env.PORT) : 3001;
+    app.listen(port, "0.0.0.0", () => {
+      console.log(`Server is running on http://0.0.0.0:${port}`);
     });
   } catch (error) {
     console.error("Unable to connect to the database:", error);

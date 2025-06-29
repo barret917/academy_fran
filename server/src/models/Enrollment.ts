@@ -79,7 +79,7 @@ class Enrollment
         transaction,
       });
 
-      if (teachers.length > 0) {
+      if (teachers?.length > 0) {
         await sequelize.models.Notification.bulkCreate(
           teachers.map((teacher: any) => ({
             teacherId: teacher.id,

@@ -241,7 +241,7 @@ export const forgotPassword = async (req: Request, res: Response) => {
       }
     );
 
-    const resetLink = `${process.env.TEST_RESET_LINK}?token=${token}`;
+    const resetLink = `${process.env.RESET_LINK}?token=${token}`;
  
     
     await sendEmail(

@@ -10,7 +10,6 @@ export const addDiscipline = async (formData: FormData) => {
     return response.data;
   } catch (error: any) {
     console.error("Ошибка энпоинта при добавлении дисциплины:", error);
-    throw error;
   }
 };
 
@@ -20,7 +19,6 @@ export const getAllDisciplines = async () => {
     return response.data;
   } catch (error: any) {
     console.error("Ошибка энпоинта при получении дисциплин");
-    throw error;
   }
 };
 
@@ -30,7 +28,6 @@ export const deleteDiscipline = async (id: number) => {
     return response.data;
   } catch (error) {
     console.error("Ошибка энпоинта удаления:", error);
-    throw error;
   }
 };
 
@@ -40,7 +37,6 @@ export const getDiscipline = async (id: any) => {
     return response.data;
   } catch (error) {
     console.error("Ошибка энпоинта при получении дисциплины");
-    throw error;
   }
 };
 
@@ -54,6 +50,5 @@ export const updateDiscipline = async (id: any, formData: FormData) => {
     return response.data;
   } catch (error) {
     console.error("Ошибка энпоинта при обновлении дисциплины");
-    throw error;
   }
 };

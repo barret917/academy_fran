@@ -45,7 +45,7 @@ const EnrollmentList = () => {
   const [selectedEnrollment, setSelectedEnrollment] =
     useState<Enrollment | null>(null);
   const [isViewModalVisible, setIsViewModalVisible] = useState(false);
-  console.log(enrollments);
+
   const BACKEND_LINK = import.meta.env.VITE_API_URL;
 
   useEffect(() => {

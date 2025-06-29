@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import EnrollmentModel from "../models/Enrollment";
 const { Enrollment, EnrollmentStatus } = EnrollmentModel;
-import { sequelize } from "../config/config";
+import { sequelize } from "../config/databaseConfig";
 import { Notification } from "../models/Notification";
 import { Teacher } from "../models/Teacher";
 import { User } from "../models/User";
@@ -20,7 +20,7 @@ export const createEnrollment = async (req: Request, res: Response) => {
     });
 
     // 3. Создаем уведомления для каждого преподавателя
-    if (teachers.length > 0) {
+    if (teachers?.length > 0) {
       await Notification.bulkCreate(
         teachers.map((teacher) => ({
           teacherId: teacher.id,

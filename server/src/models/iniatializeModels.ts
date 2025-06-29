@@ -1,4 +1,4 @@
-import { sequelize } from "../config/config";
+import { sequelize } from "../config/databaseConfig";
 import { initializeUserModel, User } from "./User";
 import { initializeDisciplineModel, Discipline } from "./Discipline";
 import { initializeTeacherModel, Teacher } from "./Teacher";

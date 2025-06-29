@@ -21,7 +21,6 @@ const StyledDescriptions = styled(Descriptions)`
     color: #262626;
   }
 `;
-const BACKEND_LINK = import.meta.env.VITE_API_IMAGE_URL;
 
 export const TeacherDetails = ({
   teacher,
@@ -50,7 +49,7 @@ export const TeacherDetails = ({
           width: "200px",
           height: "200px",
         }}
-        src={`https://frantsuz.ru${teacher.photo}`}
+        src={`${import.meta.env.VITE_API_URL}${teacher.photo}`}
         alt=""
       />
       <StyledDescriptions bordered column={1}>

@@ -10,7 +10,6 @@ import {
   Card,
 } from "antd";
 import { CheckOutlined } from "@ant-design/icons";
-import axios from "axios";
 import { useUserStore } from "@/entities/User/model";
 import {
   ActionsContainer,
@@ -49,14 +48,11 @@ interface Enrollment {
   };
 }
 
-const BACKEND_LINK = import.meta.env.VITE_API_URL;
-
 const TeacherRequestsPage = () => {
   const [requests, setRequests] = useState<Enrollment[]>([]);
   const [loading, setLoading] = useState(false);
   const [currentTeacher, setCurrentTeacher] = useState<any>(null);
   const { user } = useUserStore();
-  const [idTeacher, setIdTeacher] = useState();
   const { userId } = useParams();
 
   useEffect(() => {
@@ -69,8 +65,6 @@ const TeacherRequestsPage = () => {
         ]);
 
         const foundTeacher = teachers.find((t: any) => t.userId === user.id);
-        console.log(foundTeacher);
-        setIdTeacher(foundTeacher); //айдишник нашего учителя
         if (!foundTeacher) {
           message.warning("Вы не зарегистрированы как преподаватель");
           return;
