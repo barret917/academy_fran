@@ -1,0 +1,9 @@
+{
+    "apps": [
+        {
+            "name": "frantsuz_academy_backend",
+            "script": "npm run prod",
+            "args" : ""
+        }
+    ]
+}
