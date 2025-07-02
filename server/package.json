@@ -5,6 +5,7 @@
   "main": "index.ts",
   "scripts": {
     "dev": "dotenv -e .env.dev -- nodemon --exec tsx src/index.ts",
+    "prod": "dotenv -e .env.prod -- nodemon --exec tsx src/index.ts",
     "dev:tsnode": "ts-node-dev --respawn src/index.ts",
     "build": "tsc",
     "start": "node dist/src/index.js",
