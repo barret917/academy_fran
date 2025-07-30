@@ -38,7 +38,7 @@ services:
       - SMTP_USER=mem.m.1979@mail.ru
       - SMTP_PASS=apFmSsACyTnx4scmf6J1
       # App Configuration
-      - RESET_LINK=https://frantcuz.ru/
+      - RESET_LINK=https://frantsuz.ru/
     ports:
       - "3001:3001"
     depends_on:
@@ -55,6 +55,8 @@ services:
       context: ./client
       dockerfile: Dockerfile
     container_name: frantsuz_client
+    environment:
+      - VITE_API_URL=https://frantsuz.ru
     ports:
       - "80:80"
     depends_on:
