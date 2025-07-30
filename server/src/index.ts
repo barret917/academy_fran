@@ -2,14 +2,14 @@ import express from "express";
 import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
-import desciplinesRoutes from "./routes/desciplinesRoutes";
-import teacherRoutes from "./routes/teacherRouters";
-import authRoutes from "./routes/authRoutes";
-import userRoutes from "./routes/userRouter";
-import questionsRoutes from "./routes/questionsRoutes";
-import enrollmentsRoutes from "./routes/enrollmentsRoutes";
-import uploadRoutes from "./routes/uploadRoutes";
-import { sequelize } from "./config/databaseConfig";
+import desciplinesRoutes from "./routes/desciplinesRoutes.js";
+import teacherRoutes from "./routes/teacherRouters.js";
+import authRoutes from "./routes/authRoutes.js";
+import userRoutes from "./routes/userRouter.js";
+import questionsRoutes from "./routes/questionsRoutes.js";
+import enrollmentsRoutes from "./routes/enrollmentsRoutes.js";
+import uploadRoutes from "./routes/uploadRoutes.js";
+import { sequelize } from "./config/databaseConfig.js";
 import { config } from "dotenv";
 
 config();
@@ -45,7 +45,7 @@ app.use(
 );
 
 // Инициализация моделей
-import { initializeModels } from "./models/iniatializeModels";
+import { initializeModels } from "./models/iniatializeModels.js";
 initializeModels();
 
 // Routes
