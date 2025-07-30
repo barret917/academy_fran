@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: frantsuz_postgres
+    environment:
+      POSTGRES_DB: frantcuz_academy_prod
+      POSTGRES_USER: magomedsaidov
+      POSTGRES_PASSWORD: Maga1999.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - frantsuz_network
+
+  # Backend API
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: frantsuz_server
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      # Database
+      - DB_HOST=149.154.69.138
+      - DB_PORT=5432
+      - DB_NAME=frantcuz_academy_prod
+      - DB_USER=magomedsaidov
+      - DB_PASSWORD=Maga1999.
+      # JWT Tokens
+      - JWT_SECRET=access_secret_key
+      - JWT_REFRESH_SECRET=refresh_secret_key
+      # Email Configuration
+      - SMTP_USER=mem.m.1979@mail.ru
+      - SMTP_PASS=apFmSsACyTnx4scmf6J1
+      # App Configuration
+      - RESET_LINK=https://frantcuz.ru/
+    ports:
+      - "3001:3001"
+    depends_on:
+      - postgres
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - frantsuz_network
+    restart: unless-stopped
+
+  # Frontend
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: frantsuz_client
+    ports:
+      - "80:80"
+    depends_on:
+      - server
+    networks:
+      - frantsuz_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  frantsuz_network:
+    driver: bridge 
