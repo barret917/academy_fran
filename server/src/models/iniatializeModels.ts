@@ -1,14 +1,14 @@
-import { sequelize } from "../config/databaseConfig";
-import { initializeUserModel, User } from "./User";
-import { initializeDisciplineModel, Discipline } from "./Discipline";
-import { initializeTeacherModel, Teacher } from "./Teacher";
-import { initializeQuestionModel, Question } from "./Question";
-import { initializeOrderModel, Order } from "./Order";
-import EnrollmentModel from "../models/Enrollment";
+import { sequelize } from "../config/databaseConfig.js";
+import { initializeUserModel, User } from "./User.js";
+import { initializeDisciplineModel, Discipline } from "./Discipline.js";
+import { initializeTeacherModel, Teacher } from "./Teacher.js";
+import { initializeQuestionModel, Question } from "./Question.js";
+import { initializeOrderModel, Order } from "./Order.js";
+import EnrollmentModel from "../models/Enrollment.js";
 const { Enrollment, EnrollmentStatus, initializeEnrollmentModel } =
   EnrollmentModel;
-import { initializeCertificateModel, Certificate } from "./Certificate";
-import { initializeNotificationModel, Notification } from "./Notification";
+import { initializeCertificateModel, Certificate } from "./Certificate.js";
+import { initializeNotificationModel, Notification } from "./Notification.js";
 
 export const initializeModels = () => {
   initializeUserModel(sequelize);

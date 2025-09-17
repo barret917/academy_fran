@@ -2,10 +2,10 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { Request, Response } from "express";
-import { User } from "../models/User";
+import { User } from "../models/User.js";
 import { body, validationResult } from "express-validator";
-import { sendEmail } from "../utils/sendEmain";
-import { generateTokens } from "../utils/token";
+import { sendEmail } from "../utils/sendEmain.js";
+import { generateTokens } from "../utils/token.js";
 
 export const register = async (req: Request, res: Response) => {
   // Расширенная валидация

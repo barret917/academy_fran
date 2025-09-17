@@ -1,10 +1,10 @@
 import { NextFunction, Request, Response } from "express";
-import EnrollmentModel from "../models/Enrollment";
+import EnrollmentModel from "../models/Enrollment.js";
 const { Enrollment, EnrollmentStatus } = EnrollmentModel;
-import { sequelize } from "../config/databaseConfig";
-import { Notification } from "../models/Notification";
-import { Teacher } from "../models/Teacher";
-import { User } from "../models/User";
+import { sequelize } from "../config/databaseConfig.js";
+import { Notification } from "../models/Notification.js";
+import { Teacher } from "../models/Teacher.js";
+import { User } from "../models/User.js";
 
 export const createEnrollment = async (req: Request, res: Response) => {
   const transaction = await sequelize.transaction(); // Начинаем транзакцию

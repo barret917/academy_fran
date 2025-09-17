@@ -7,7 +7,7 @@ import {
   deleteTeacher,
   createTeacherWithUser,
   getTeacherEnrollments,
-} from "../controllers/teacherController";
+} from "../controllers/teacherController.js";
 
 const router = express.Router();
 

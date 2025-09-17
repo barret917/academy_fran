@@ -2,7 +2,7 @@ import {
   createQuestion,
   deleteQuestion,
   getAllQuestions,
-} from "../controllers/questionsController";
+} from "../controllers/questionsController.js";
 import express, { Request, Response } from "express";
 
 const router = express.Router();

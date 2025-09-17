@@ -1,11 +1,11 @@
 import { Request, Response } from "express";
-import { Teacher } from "../models/Teacher";
-import { Notification } from "../models/Notification";
+import { Teacher } from "../models/Teacher.js";
+import { Notification } from "../models/Notification.js";
 import { v4 as uuidv4 } from "uuid";
-import { User } from "../models/User";
-import { sendEmail } from "../utils/sendEmain";
-import EnrollmentModel from "../models/Enrollment";
-import { Discipline } from "../models/Discipline";
+import { User } from "../models/User.js";
+import { sendEmail } from "../utils/sendEmain.js";
+import EnrollmentModel from "../models/Enrollment.js";
+import { Discipline } from "../models/Discipline.js";
 const { Enrollment, EnrollmentStatus } = EnrollmentModel;
 
 export const getAllTeachers = async (req: Request, res: Response) => {

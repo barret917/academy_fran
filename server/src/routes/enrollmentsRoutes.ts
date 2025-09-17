@@ -6,7 +6,7 @@ import {
   getAllEnrollments,
   getEnrollmentById,
   payEnrollment,
-} from "../controllers/enrollmentsController";
+} from "../controllers/enrollmentsController.js";
 
 const router = express.Router();
 

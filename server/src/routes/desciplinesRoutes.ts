@@ -6,8 +6,8 @@ import {
   getDisciplineById,
   getDisciplinesPreview,
   updateDiscipline,
-} from "../controllers/desciplinesController";
-import { upload } from "../middlewares/uploadMiddleware";
+} from "../controllers/desciplinesController.js";
+import { upload } from "../middlewares/uploadMiddleware.js";
 
 interface MulterRequest extends Request {
   files?:

@@ -7,10 +7,10 @@ import {
   confirmCode,
   refresh,
   updateUser,
-} from "../controllers/authController";
-import { authenticate } from "../middlewares/authMiddleware";
-import { changePassword } from "../controllers/userController";
-import authMiddlewareCompose from "../middlewares/authMiddlewareCompose";
+} from "../controllers/authController.js";
+import { authenticate } from "../middlewares/authMiddleware.js";
+import { changePassword } from "../controllers/userController.js";
+import authMiddlewareCompose from "../middlewares/authMiddlewareCompose.js";
 
 const router = express.Router();
 

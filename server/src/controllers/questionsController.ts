@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { Question } from "../models/Question";
+import { Question } from "../models/Question.js";
 
 export const getAllQuestions = async (req: Request, res: Response) => {
   try {

@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { body, validationResult } from "express-validator";
-import { User } from "../models/User";
+import { User } from "../models/User.js";
 import bcrypt from "bcryptjs";
 
 export const getProfile = async (req: Request, res: Response) => {

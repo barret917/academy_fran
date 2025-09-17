@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { Discipline } from "../models/Discipline";
+import { Discipline } from "../models/Discipline.js";
 import { body, param, validationResult } from "express-validator";
 import path from "path";
 

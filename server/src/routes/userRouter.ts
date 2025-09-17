@@ -4,8 +4,8 @@ import {
   changePassword,
   getAllStudents,
   deleteStudent,
-} from "../controllers/userController";
-import { authenticate } from "../middlewares/authMiddleware";
+} from "../controllers/userController.js";
+import { authenticate } from "../middlewares/authMiddleware.js";
 import express from "express";
 const router = express.Router();
 
